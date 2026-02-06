@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Appointments</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <link rel="stylesheet" href="/css/custom.css">
+</head>
+
+<body class="bg-light d-flex flex-column min-vh-100">
+<div th:insert="~{navbar::navbar}"></div>
+
+<main class="flex-grow-1 container py-4">
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0" th:text="#{menu.appointment}">Appointments</h2>
+
+    <a class="btn btn-primary btn-sm" th:href="@{/appointment/add}">
+      <i class="bi bi-plus-lg"></i>
+      <span th:text="#{menu.addappointment}">Add appointment</span>
+    </a>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-sm table-striped align-middle">
+      <thead>
+      <tr>
+        <th>ID</th>
+        <th th:text="#{label.date}">Date</th>
+        <th th:text="#{label.cost}">Cost</th>
+        <th th:text="#{label.doctorid}">Doctor ID</th>
+        <th th:text="#{label.patientid}">Patient ID</th>
+        <th th:text="#{label.details}">Details</th>
+        <th th:text="#{label.delete}">Delete</th>
+      </tr>
+      </thead>
+
+      <tbody>
+      <tr th:each="appt : ${appointments}">
+        <td th:text="${appt.id}">1</td>
+        <td th:text="${appt.date}">2025-11-21</td>
+        <td th:text="${appt.cost}">120.0</td>
+        <td th:text="${appt.doctorId}">1</td>
+        <td th:text="${appt.patientId}">1</td>
+
+        <td>
+          <a th:href="@{'/appointment/' + ${appt.id}}" class="btn btn-sm btn-outline-primary">
+            <i class="bi bi-eye"></i>
+            <span th:text="#{button.view}">View</span>
+          </a>
+        </td>
+
+        <td>
+          <form th:action="@{'/appointment/' + ${appt.id} + '/delete'}"
+                method="post"
+                style="display:inline;">
+            <button type="submit"
+                    class="btn btn-sm btn-danger"
+                    title="Delete Appointment">
+              <i class="bi bi-trash"></i>
+              <span class="visually-hidden" th:text="#{label.delete}">Delete</span>
+            </button>
+          </form>
+        </td>
+      </tr>
+      </tbody>
+
+    </table>
+  </div>
+</main>
+
+<div th:insert="~{footer::footer}"></div>
+
+</body>
+</html>

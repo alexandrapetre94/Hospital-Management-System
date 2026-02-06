@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+</head>
+<body>
+<div th:fragment="navbar">
+    <nav class="navbar navbar-expand-lg navbar-dark text-bg-dark shadow">
+        <div class="container">
+            <a class="navbar-brand" th:href="@{/}">HospitalMS</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent" aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+    <div class="collapse navbar-collapse" id="navbarContent">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+            <li class="nav-item">
+                <a class="nav-link" th:href="@{/doctor}" th:text="#{menu.doctor}">Doctors</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" th:href="@{/patient}" th:text="#{menu.patient}">Patients</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" th:href="@{/appointment}" th:text="#{menu.appointment}">Appointments</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" th:href="@{/appointment/add}" th:text="#{menu.addappointment}">Add Appointment</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" th:href="@{/doctor/add}" th:text="#{menu.addDoctor}">Add Doctor</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" th:href="@{/patient/add}" th:text="#{menu.addPatient}">Add Patient</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" th:href="@{/history}" th:text="#{menu.history}">History</a>
+            </li>
+        </ul>
+        <div class="d-flex">
+            <a th:href="@{${currentPath}(lang='en')}" class="btn btn-outline-light btn-sm me-2">EN</a>
+            <a th:href="@{${currentPath}(lang='fr')}" class="btn btn-outline-light btn-sm">FR</a>
+        </div>
+    </div>
+</div>
+</nav>
+</div>
+</body>
+</html>

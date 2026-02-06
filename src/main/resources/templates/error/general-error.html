@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Error</title>
+    <link rel="stylesheet" th:href="@{/css/error.css}">
+</head>
+<body>
+<div class="error-container">
+    <div class="app-name">HospitalMS</div>
+
+    <h1 th:text="${errorMessage}"></h1>
+
+    <p>Sorry, something went wrong. Please try again later.</p>
+
+    <details>
+        <summary>Technical details</summary>
+        <p th:text="${details}"></p>
+    </details>
+
+    <a href="/doctor">Go back home</a>
+</div>
+</body>
+</html>

@@ -1,0 +1,76 @@
+body {
+    min-height: 100vh;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #f0f4f8;
+    font-family: "Segoe UI", system-ui, sans-serif;
+    color: #333;
+}
+
+.error-container {
+    width: 100%;
+    max-width: 520px;
+    padding: 40px;
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    text-align: center;
+}
+
+.app-name {
+    font-size: 1.4rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    color: #0073b1; /* calm blue */
+    margin-bottom: 16px;
+}
+
+.error-container h1 {
+    font-size: 2.2rem;
+    color: #d9534f; /* subtle red for error */
+    margin-bottom: 12px;
+}
+
+.error-container p {
+    font-size: 1rem;
+    color: #555;
+}
+
+details {
+    margin-top: 20px;
+    text-align: left;
+    background: #f1f5f9;
+    padding: 12px 16px;
+    border-radius: 12px;
+}
+
+details summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: #333;
+}
+
+details p {
+    margin-top: 8px;
+    font-size: 0.95rem;
+    color: #555;
+    word-break: break-word;
+}
+
+.error-container a {
+    display: inline-block;
+    margin-top: 25px;
+    padding: 12px 28px;
+    border-radius: 24px;
+    background-color: #0073b1;
+    color: white;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 0.2s ease;
+}
+
+.error-container a:hover {
+    background-color: #005a87;
+}
