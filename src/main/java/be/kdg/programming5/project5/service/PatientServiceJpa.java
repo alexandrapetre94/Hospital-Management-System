@@ -2,8 +2,13 @@ package be.kdg.programming5.project5.service;
 
 import be.kdg.programming5.project5.domain.BloodType;
 import be.kdg.programming5.project5.domain.Patient;
+import be.kdg.programming5.project5.domain.Doctor;
+import be.kdg.programming5.project5.domain.Appointment;
 import be.kdg.programming5.project5.repository.jpa.PatientJpaRepository;
+import be.kdg.programming5.project5.repository.jpa.DoctorJpaRepository;
+import be.kdg.programming5.project5.repository.jpa.AppointmentJpaRepository;
 import be.kdg.programming5.project5.service.interfaces.PatientServiceInterface;
+import jakarta.persistence.EntityNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -13,34 +18,35 @@ import java.util.List;
 public class PatientServiceJpa implements PatientServiceInterface {
 
     private final PatientJpaRepository patientRepository;
+    private final DoctorJpaRepository doctorRepository;
+    private final AppointmentJpaRepository appointmentRepository;
 
-    public PatientServiceJpa(PatientJpaRepository patientRepository) {
+    public PatientServiceJpa(PatientJpaRepository patientRepository,
+                             DoctorJpaRepository doctorRepository,
+                             AppointmentJpaRepository appointmentRepository) {
         this.patientRepository = patientRepository;
+        this.doctorRepository = doctorRepository;
+        this.appointmentRepository = appointmentRepository;
     }
 
     @Override
-    @Transactional
+    @Transactional(readOnly = true)
     public List<Patient> getAllPatients() {
-        List<Patient> patients = patientRepository.findAllByOrderByIdAsc();
-        patients.forEach(p -> {
-            p.getDoctors().size();
-            p.getAppointments().size();
-        });
-        return patients;
+        return patientRepository.findAllWithRelations();
     }
 
     @Override
-    @Transactional
+    @Transactional(readOnly = true)
     public List<Patient> getPatientsByBloodType(BloodType bloodType) {
         return patientRepository.findByBloodType(bloodType);
     }
 
-    @Transactional
+    @Transactional(readOnly = true)
     public List<Patient> getAllPatientsOrdered() {
         return patientRepository.findAllByOrderByIdAsc();
     }
 
-    @Transactional
+    @Transactional(readOnly = true)
     public List<Patient> searchPatientsByLastName(String name) {
         return patientRepository.findPatientsByLastNameLike(name);
     }
@@ -53,21 +59,22 @@ public class PatientServiceJpa implements PatientServiceInterface {
     }
 
     @Override
-    @Transactional
+    @Transactional(readOnly = true)
     public Patient getPatientById(int id) {
         return patientRepository.findById(id).orElse(null);
     }
 
     @Override
-    @Transactional
-    public Patient getPatientWithRelations(int id) {
-        Patient patient = patientRepository.findById(id).orElse(null);
-        if (patient != null) {
-            patient.getAppointments().size();
-            patient.getDoctors().size();
-        }
+    @Transactional(readOnly = true)
+    public Patient getPatientWithRelations(Integer id) {
+        Patient patient = patientRepository.findByIdWithRelations(id)
+                .orElseThrow(() -> new EntityNotFoundException("Patient not found"));
+        patient.getDoctors().size();
+        patient.getAppointments().size();
+
         return patient;
     }
+
 
     @Override
     @Transactional

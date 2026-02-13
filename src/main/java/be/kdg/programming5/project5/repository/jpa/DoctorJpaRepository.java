@@ -11,6 +11,8 @@ import java.util.List;
 
 public interface DoctorJpaRepository extends JpaRepository<Doctor, Integer> {
     List<Doctor> findBySpecialization(Specialization specialization);
-    @Query("SELECT a FROM Appointment a WHERE a.doctor.id = :doctorId")
+    @Query("SELECT a FROM Appointment a JOIN FETCH a.patient JOIN FETCH a.doctor WHERE a.doctor.id = :doctorId")
     List<Appointment> findAppointmentsByDoctorId(@Param("doctorId") int doctorId);
+
+    List<Doctor> findByPatientId(int patientId);
 }

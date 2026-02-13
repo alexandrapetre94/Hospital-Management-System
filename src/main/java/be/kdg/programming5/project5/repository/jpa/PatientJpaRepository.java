@@ -8,6 +8,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface PatientJpaRepository extends JpaRepository<Patient, Integer> {
@@ -22,4 +23,29 @@ public interface PatientJpaRepository extends JpaRepository<Patient, Integer> {
         WHERE LOWER(p.name) LIKE LOWER(CONCAT('%', :name, '%'))
     """)
     List<Patient> findPatientsByLastNameLike(@Param("name") String name);
+
+    @Query("""
+        SELECT DISTINCT p 
+        FROM Patient p 
+        LEFT JOIN FETCH p.familyDoctor
+        LEFT JOIN FETCH p.doctors
+        ORDER BY p.id
+    """)
+    List<Patient> findAllWithRelations();
+
+    @Query("""
+    SELECT p 
+    FROM Patient p 
+    LEFT JOIN FETCH p.familyDoctor 
+    WHERE p.id = :id
+    """)
+    Optional<Patient> findByIdWithRelations(@Param("id") Integer id);
+
+    @Query("""
+       SELECT DISTINCT p FROM Patient p
+       LEFT JOIN FETCH p.doctors d
+       LEFT JOIN FETCH p.familyDoctor fd
+       WHERE p.id = :id
+       """)
+    Patient findByIdWithDoctors(@Param("id") int id);
 }

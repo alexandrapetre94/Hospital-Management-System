@@ -40,10 +40,19 @@
                 <span th:text="${patient.insuranceNumber}"></span>
             </div>
 
-            <div th:if="${patient.doctors != null and !patient.doctors.isEmpty()}" class="mt-3">
+            <div th:if="${patient.familyDoctor != null}" class="text-muted mb-3 mt-3">
+                <i class="bi bi-person-heart"></i>
+                <span th:text="#{label.familyDoctor}">Family Doctor</span>:
+                <a th:href="@{'/doctor/' + ${patient.familyDoctor.id}}"
+                   th:text="${patient.familyDoctor.name}"
+                   class="fw-semibold text-decoration-none text-secondary">
+                </a>
+            </div>
+
+            <div th:if="${doctors?.isEmpty() != true}" class="mt-3">
                 <p class="fw-bold text-dark" th:text="#{label.assignedDoctors}">Assigned Doctors:</p>
                 <div>
-                    <a th:each="doc : ${patient.doctors}"
+                    <a th:each="doc : ${doctors}"
                        th:href="@{'/doctor/' + ${doc.id}}"
                        class="badge bg-dark-subtle text-dark me-1 mb-1 text-decoration-none"
                        th:text="${doc.name}"></a>

@@ -50,7 +50,6 @@ public class DoctorServiceJpa implements DoctorServiceInterface {
     public Doctor getDoctorWithRelations(int id) {
         Doctor doctor = doctorRepository.findById(id).orElse(null);
         if (doctor != null) {
-            doctor.getPatients().size();
             doctor.getAppointments().size();
         }
         return doctor;
@@ -69,6 +68,7 @@ public class DoctorServiceJpa implements DoctorServiceInterface {
     }
 
     @Override
+    @Transactional
     public List<Patient> searchPatientsByLastName(String name) {
         return List.of();
     }

@@ -1,6 +1,7 @@
 package be.kdg.programming5.project5.presentation.viewmodel;
 
 import be.kdg.programming5.project5.domain.BloodType;
+import be.kdg.programming5.project5.domain.Doctor;
 import be.kdg.programming5.project5.domain.InsuredPatient;
 import be.kdg.programming5.project5.domain.Patient;
 import be.kdg.programming5.project5.validation.ValidImage;
@@ -28,12 +29,19 @@ public class PatientViewModel {
     private boolean insured;
     private String insuranceNumber;
 
+    private Doctor familyDoctor;
+
     public Patient toPatient() {
+        Patient patient;
         if (insured) {
-            return new InsuredPatient(name, age, bloodType, imageUrl, insuranceNumber);
+            patient = new InsuredPatient(name, age, bloodType, imageUrl, insuranceNumber);
         } else {
-            return new Patient(name, age, bloodType, imageUrl, insured);
+            patient = new Patient(name, age, bloodType, imageUrl, insured);
         }
+        if (this.familyDoctor != null) {
+            patient.setFamilyDoctor(this.familyDoctor);
+        }
+        return patient;
     }
 
     public String getName() { return name; }
@@ -56,4 +64,7 @@ public class PatientViewModel {
 
     public String getInsuranceNumber() { return insuranceNumber; }
     public void setInsuranceNumber(String insuranceNumber) { this.insuranceNumber = insuranceNumber; }
+
+    public Doctor getFamilyDoctor() { return familyDoctor; }
+    public void setFamilyDoctor(Doctor familyDoctor) { this.familyDoctor = familyDoctor; }
 }

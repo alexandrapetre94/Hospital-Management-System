@@ -10,10 +10,11 @@ public interface PatientServiceInterface {
     List<Patient> getAllPatients();
     List<Patient> getPatientsByBloodType(BloodType bloodType);
     Patient getPatientById(int id);
-    Patient getPatientWithRelations(int id);
+    Patient getPatientWithRelations(Integer id);
     void deletePatient(int id);
     List<Patient> getAllPatientsOrdered();
     List<Patient> searchPatientsByLastName(String name);
+
 }
 
 

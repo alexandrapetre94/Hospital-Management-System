@@ -24,10 +24,11 @@ public class Doctor {
     private double rating;
     private boolean available;
 
-    @ManyToMany(mappedBy = "doctors")
-    private List<Patient> patients = new ArrayList<>();
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "patient_id")
+    private Patient patient;
 
-    @OneToMany
+    @OneToMany(fetch = FetchType.LAZY)
     @JoinColumn(name = "doctor_id")
     private List<Appointment> appointments = new ArrayList<>();
 
@@ -99,18 +100,7 @@ public class Doctor {
         this.available = available;
     }
 
-    public List<Patient> getPatients() {
-        return patients;
-    }
-    public void setPatients(List<Patient> patients) {
-        this.patients = patients;
-    }
-    public void addPatient(Patient patient) {
-        if (!patients.contains(patient)) {
-            patients.add(patient);
-            patient.addDoctor(this);
-        }
-    }
+
 
     public List<Appointment> getAppointments() {
         return appointments;
@@ -131,14 +121,5 @@ public class Doctor {
         this.imageUrl = imageUrl;
     }
 
-    @Override
-    public String toString() {
-        return "id: " + id +
-                ", name: '" + name + '\'' +
-                ", specialization: " + specialization +
-                ", experience: " + experience +
-                ", rating: " + rating +
-                ", available: " + available +
-                ", imageUrl: " + imageUrl;
-    }
+
 }

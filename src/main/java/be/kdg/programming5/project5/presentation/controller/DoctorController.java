@@ -31,8 +31,8 @@ public class DoctorController {
         File uploadFolder = new File(UPLOAD_DIR);
         if (!uploadFolder.exists()) {
             boolean created = uploadFolder.mkdirs();
-            if (created) log.info("Created upload folder at {}", UPLOAD_DIR);
-            else log.warn("Failed to create upload folder at {}", UPLOAD_DIR);
+            //if (created) log.info("Created upload folder at {}", UPLOAD_DIR);
+            //else log.warn("Failed to create upload folder at {}", UPLOAD_DIR);
         }
     }
 
@@ -106,7 +106,6 @@ public class DoctorController {
         }
 
         model.addAttribute("doctor", doctor);
-        model.addAttribute("patients", doctor.getPatients());
         model.addAttribute("appointments", doctorService.getAppointmentsForDoctor(id));
 
         return "details-doctor";

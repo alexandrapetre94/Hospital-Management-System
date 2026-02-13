@@ -39,6 +39,16 @@
             <div class="text-danger" th:if="${#fields.hasErrors('bloodType')}" th:errors="*{bloodType}"></div>
           </div>
 
+          <!-- FIXED: Added "None" option + correct ${doctors} list -->
+          <div class="mb-3">
+            <label for="familyDoctor" class="form-label" th:text="#{label.doctor}">Family Doctor (optional):</label>
+            <select id="familyDoctor" th:field="*{familyDoctor.id}" class="form-select">
+              <option value="">None</option>
+              <option th:each="doc : ${doctors}" th:value="${doc.id}" th:text="${doc.name}"></option>
+            </select>
+            <div class="text-danger" th:if="${#fields.hasErrors('familyDoctor')}" th:errors="*{familyDoctor}"></div>
+          </div>
+
           <div class="mb-3 form-check">
             <input type="checkbox" id="insured" th:field="*{insured}" class="form-check-input"/>
             <label for="insured" class="form-check-label">Insured</label>
@@ -53,7 +63,7 @@
           <div class="mb-3">
             <label for="imageFile" class="form-label">Photo:</label>
             <input type="file" id="imageFile" name="imageFile" th:field="*{imageFile}" class="form-control" accept="image/*" />
-            <div class="text-danger" th:if="${#fields.hasErrors('imageUrl')}" th:errors="*{imageUrl}"></div>
+            <div class="text-danger" th:if="${#fields.hasErrors('imageFile')}" th:errors="*{imageFile}"></div>
           </div>
 
           <button type="submit" class="btn btn-dark w-100" th:text="#{label.addpatient}">Add Patient & Go to List</button>

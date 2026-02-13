@@ -23,11 +23,11 @@ public class Appointment {
     @Column(name = "patient_id")
     private Integer patientId;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "doctor_id", insertable = false, updatable = false)
     private Doctor doctor;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "patient_id", insertable = false, updatable = false)
     private Patient patient;
 
@@ -85,17 +85,6 @@ public class Appointment {
     }
     public Patient getPatient() {
         return patient;
-    }
-
-    @Override
-    public String toString() {
-        return "Appointment{" +
-                "id=" + id +
-                ", date=" + date +
-                ", cost=" + cost +
-                ", doctorId=" + doctorId +
-                ", patientId=" + patientId +
-                '}';
     }
 
     @Override

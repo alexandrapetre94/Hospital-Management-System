@@ -1,7 +1,6 @@
 package be.kdg.programming5.project5.domain;
 
 import jakarta.persistence.*;
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -24,15 +23,10 @@ public class Patient {
     @Enumerated(EnumType.STRING)
     private BloodType bloodType;
 
-    @ManyToMany
-    @JoinTable(
-            name = "doctor_patient",
-            joinColumns = @JoinColumn(name = "patient_id"),
-            inverseJoinColumns = @JoinColumn(name = "doctor_id")
-    )
+    @OneToMany(mappedBy = "patient", fetch = FetchType.LAZY)
     private List<Doctor> doctors = new ArrayList<>();
 
-    @OneToMany
+    @OneToMany(fetch = FetchType.LAZY)
     @JoinColumn(name = "patient_id")
     private List<Appointment> appointments = new ArrayList<>();
 
@@ -43,6 +37,10 @@ public class Patient {
 
     @Column(name = "insurance_number")
     private String insuranceNumber;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "family_doctor_id")
+    private Doctor familyDoctor;
 
     public Patient() {}
 
@@ -68,19 +66,11 @@ public class Patient {
 
     public List<Doctor> getDoctors() { return doctors; }
     public void setDoctors(List<Doctor> doctors) { this.doctors = doctors; }
-    public void addDoctor(Doctor doctor) {
-        if (!doctors.contains(doctor)) {
-            doctors.add(doctor);
-            doctor.addPatient(this);
-        }
-    }
 
     public List<Appointment> getAppointments() { return appointments; }
     public void setAppointments(List<Appointment> appointments) { this.appointments = appointments; }
     public void addAppointment(Appointment appointment) {
-        if (!appointments.contains(appointment)) {
-            appointments.add(appointment);
-        }
+        if (!appointments.contains(appointment)) appointments.add(appointment);
     }
 
     public String getImageUrl() { return imageUrl; }
@@ -91,6 +81,9 @@ public class Patient {
 
     public String getInsuranceNumber() { return insuranceNumber; }
     public void setInsuranceNumber(String insuranceNumber) { this.insuranceNumber = insuranceNumber; }
+
+    public Doctor getFamilyDoctor() { return familyDoctor; }
+    public void setFamilyDoctor(Doctor familyDoctor) { this.familyDoctor = familyDoctor; }
 
     @Transient
     public String getPatientTypeDisplay() {
