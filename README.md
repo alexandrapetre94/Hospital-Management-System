@@ -1,0 +1,198 @@
+# Programming 5 - Hospital Management System
+
+## Student Information
+
+| Field         | Value                              |
+|---------------|------------------------------------|
+| Name          | Alexandra Petre                    |
+| Email         | alexandra.petre@student.kdg.be     |
+| Academic Year | 2025-2026                          |
+| Group         | ACS202                             |
+
+---
+
+## Domain Entities
+
+### Patient
+Represents a patient in the hospital. Uses single-table inheritance with a discriminator column `patient_type`.
+
+| Field           | Type        | Description                                      |
+|-----------------|-------------|--------------------------------------------------|
+| id              | Integer     | Primary key, auto-generated                      |
+| name            | String      | Full name of the patient (required)              |
+| age             | int         | Age of the patient                               |
+| bloodType       | BloodType   | Enum: blood type (e.g. A_POSITIVE, O_NEGATIVE)   |
+| insured         | boolean     | Whether the patient has insurance                |
+| insuranceNumber | String      | Optional insurance number                        |
+| imageUrl        | String      | Optional profile image                           |
+| familyDoctor    | Doctor      | Optional ManyToOne relationship to a Doctor      |
+| doctors         | List\<Doctor\> | Doctors linked via consultations (OneToMany)  |
+| appointments    | List\<Appointment\> | Appointments linked to the patient       |
+
+---
+
+### Doctor
+Represents a doctor working in the hospital.
+
+| Field          | Type           | Description                                      |
+|----------------|----------------|--------------------------------------------------|
+| id             | Integer        | Primary key, auto-generated                      |
+| name           | String         | Full name of the doctor (required)               |
+| specialization | Specialization | Enum: medical specialization                     |
+| experience     | int            | Years of experience                              |
+| rating         | double         | Doctor rating                                    |
+| available      | boolean        | Whether the doctor is currently available        |
+| imageUrl       | String         | Optional profile image                           |
+| patient        | Patient        | ManyToOne: the patient this doctor is linked to  |
+| appointments   | List\<Appointment\> | Appointments involving this doctor          |
+
+---
+
+### Consultation
+Join entity between `Patient` and `Doctor`. Implements the refactored many-to-many relationship.
+
+| Field            | Type          | Description                              |
+|------------------|---------------|------------------------------------------|
+| id               | Integer       | Primary key, auto-generated              |
+| patient          | Patient       | ManyToOne (lazy)                         |
+| doctor           | Doctor        | ManyToOne (lazy)                         |
+| consultationDate | LocalDateTime | Date and time of the consultation        |
+
+---
+
+### Appointment
+Represents a medical appointment between a patient and a doctor.
+
+| Field     | Type      | Description                              |
+|-----------|-----------|------------------------------------------|
+| id        | Integer   | Primary key, auto-generated              |
+| date      | LocalDate | Date of the appointment                  |
+| cost      | double    | Cost of the appointment                  |
+| doctorId  | Integer   | Foreign key to Doctor                    |
+| patientId | Integer   | Foreign key to Patient                   |
+| doctor    | Doctor    | ManyToOne (lazy, read-only)              |
+| patient   | Patient   | ManyToOne (lazy, read-only)              |
+
+---
+
+### Entity Relationships
+
+- `Patient` - `Doctor` : Many-to-Many via `Consultation`
+- `Patient` - `Doctor` : ManyToOne (optional family doctor)
+- `Appointment` - `Doctor` : ManyToOne
+- `Appointment` - `Patient` : ManyToOne
+- `Doctor` - `Patient` : ManyToOne
+
+---
+
+## How to Build and Run
+
+### Requirements
+
+- Java 21
+- Docker and Docker Compose
+
+### 1. Start the database
+
+From the root of the project, run:
+
+```bash
+docker-compose up -d 
+```
+
+### 2. Buid the project
+```bash
+./gradlew build
+```
+
+### 3. Run the application
+```bash
+./gradlew bootRun
+```
+**Or run the built JAR directly:**
+```bash
+java -jar build/libs/project5-0.0.1-SNAPSHOT.jar
+```
+The application will be available at http://localhost:8080.
+
+
+### 4. Stop the database
+```bash
+docker-compose down
+```
+
+---
+# Week 2
+
+### Fetching one patient - OK
+
+```http
+GET http://localhost:8080/api/patient/1
+Accept: application/json
+```
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "id": 1,
+  "name": "Rachel Green",
+  "age": 0,
+  "bloodType": null,
+  "imageUrl": null,
+  "insured": false,
+  "insuranceNumber": null,
+  "patientTypeDisplay": "NOT INSURED"
+}
+```
+### Fetching one patient - Not Found
+```http
+GET http://localhost:8080/api/patient/99999
+Accept: application/json
+```
+```http
+HTTP/1.1 404 Not Found
+Content-Length: 0
+```
+
+### Searching patients by name - OK
+```http
+GET http://localhost:8080/api/patient/search?name=Bing
+Accept: application/json
+```
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+[
+{
+"id": 4,
+"name": "Chandler Bing",
+"age": 0,
+"bloodType": null,
+"imageUrl": null,
+"insured": false,
+"insuranceNumber": null,
+"patientTypeDisplay": "NOT INSURED"
+}
+]
+```
+
+### Deleting a patient - No Content
+```http
+DELETE http://localhost:8080/api/patient/3
+Accept: application/json
+```
+```http 
+HTTP/1.1 204 No Content
+Content-Length: 0
+```
+### Deleting a patient - Not Found
+```http 
+DELETE http://localhost:8080/api/patient/99999
+Accept: application/json
+```
+```http 
+HTTP/1.1 404 Not Found
+Content-Length: 0
+```

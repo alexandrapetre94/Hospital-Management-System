@@ -1,5 +1,6 @@
 package be.kdg.programming5.project5.domain;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import java.util.ArrayList;
 import java.util.List;
@@ -23,9 +24,11 @@ public class Patient {
     @Enumerated(EnumType.STRING)
     private BloodType bloodType;
 
+    @JsonIgnore
     @OneToMany(mappedBy = "patient", fetch = FetchType.LAZY)
     private List<Doctor> doctors = new ArrayList<>();
 
+    @JsonIgnore
     @OneToMany(fetch = FetchType.LAZY)
     @JoinColumn(name = "patient_id")
     private List<Appointment> appointments = new ArrayList<>();
@@ -38,6 +41,7 @@ public class Patient {
     @Column(name = "insurance_number")
     private String insuranceNumber;
 
+    @JsonIgnore
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "family_doctor_id")
     private Doctor familyDoctor;

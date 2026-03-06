@@ -1,0 +1,19 @@
+### Get one patient - OK
+GET http://localhost:8080/api/patient/1
+Accept: application/json
+
+### Get one patient - Not Found
+GET http://localhost:8080/api/patient/99999
+Accept: application/json
+
+### Search patients not found - OK
+GET http://localhost:8080/api/patient/search?name=Smith
+Accept: application/json
+
+### Delete patient - No Content
+DELETE http://localhost:8080/api/patient/2
+Accept: application/json
+
+### Delete patient - Not Found
+DELETE http://localhost:8080/api/patient/99999
+Accept: application/json

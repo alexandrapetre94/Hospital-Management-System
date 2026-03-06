@@ -1,5 +1,6 @@
 package be.kdg.programming5.project5.domain;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
 import java.util.ArrayList;
@@ -24,10 +25,12 @@ public class Doctor {
     private double rating;
     private boolean available;
 
+    @JsonIgnore
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "patient_id")
     private Patient patient;
 
+    @JsonIgnore
     @OneToMany(fetch = FetchType.LAZY)
     @JoinColumn(name = "doctor_id")
     private List<Appointment> appointments = new ArrayList<>();
@@ -100,8 +103,6 @@ public class Doctor {
         this.available = available;
     }
 
-
-
     public List<Appointment> getAppointments() {
         return appointments;
     }
@@ -120,6 +121,4 @@ public class Doctor {
     public void setImageUrl(String imageUrl) {
         this.imageUrl = imageUrl;
     }
-
-
 }

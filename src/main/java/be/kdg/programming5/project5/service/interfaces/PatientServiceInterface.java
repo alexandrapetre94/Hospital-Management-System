@@ -14,7 +14,4 @@ public interface PatientServiceInterface {
     void deletePatient(int id);
     List<Patient> getAllPatientsOrdered();
     List<Patient> searchPatientsByLastName(String name);
-
 }
-
-

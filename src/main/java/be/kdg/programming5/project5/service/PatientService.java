@@ -2,11 +2,11 @@ package be.kdg.programming5.project5.service;
 
 import be.kdg.programming5.project5.domain.BloodType;
 import be.kdg.programming5.project5.domain.Patient;
-import be.kdg.programming5.project5.exception.PatientNotFoundException;
 import be.kdg.programming5.project5.service.interfaces.PatientServiceInterface;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class PatientService {
@@ -49,15 +49,35 @@ public class PatientService {
         return delegate.searchPatientsByLastName(name);
     }
 
+    /**
+     * For MVC search: throws if empty, so you can show an error page or message.
+     */
     public List<Patient> getPatientsByLastName(String name) {
         List<Patient> patients = delegate.searchPatientsByLastName(name);
-
         if (patients.isEmpty()) {
-            throw new PatientNotFoundException(
+            throw new RuntimeException(
                     "No patients found with last name containing '" + name + "'"
             );
         }
-
         return patients;
     }
+
+
+    public List<Patient> findAll() {
+        return getAllPatients();
+    }
+
+    public Optional<Patient> findById(Long id) {
+        Patient patient = delegate.getPatientById(id.intValue());
+        return Optional.ofNullable(patient);
+    }
+
+    public boolean existsById(Long id) {
+        return delegate.getPatientById(id.intValue()) != null;
+    }
+
+    public void deleteById(Long id) {
+        delegate.deletePatient(id.intValue());
+    }
+    
 }

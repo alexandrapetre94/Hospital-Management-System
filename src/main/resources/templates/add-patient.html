@@ -39,10 +39,9 @@
             <div class="text-danger" th:if="${#fields.hasErrors('bloodType')}" th:errors="*{bloodType}"></div>
           </div>
 
-          <!-- FIXED: Added "None" option + correct ${doctors} list -->
           <div class="mb-3">
             <label for="familyDoctor" class="form-label" th:text="#{label.doctor}">Family Doctor (optional):</label>
-            <select id="familyDoctor" th:field="*{familyDoctor.id}" class="form-select">
+            <select id="familyDoctor" name="familyDoctorId" class="form-select">
               <option value="">None</option>
               <option th:each="doc : ${doctors}" th:value="${doc.id}" th:text="${doc.name}"></option>
             </select>
