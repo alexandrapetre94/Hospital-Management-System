@@ -1,0 +1,60 @@
+### GET existing patient - OK (200)
+GET http://localhost:8080/api/patient/1
+Accept: application/json
+
+### GET non-existing patient - Not Found (404)
+GET http://localhost:8080/api/patient/9999
+Accept: application/json
+
+###
+
+POST http://localhost:8080/api/patient
+Content-Type: application/json
+Accept: application/json
+
+{
+  "name": "John Doe",
+  "age": 30,
+  "bloodType": "A",
+  "insured": true,
+  "insuranceNumber": "INS-123456"
+}
+
+### POST create patient - Bad Request (400) - empty name and negative age
+POST http://localhost:8080/api/patient
+Content-Type: application/json
+Accept: application/json
+
+{
+  "name": "",
+  "age": -5,
+  "bloodType": "A_POSITIVE",
+  "insured": true,
+  "insuranceNumber": "INS-123456"
+}
+
+### PATCH existing patient - OK (200)
+PATCH http://localhost:8080/api/patient/27
+Content-Type: application/json
+Accept: application/json
+
+{
+  "age": 35
+}
+
+### PATCH non-existing patient - Not Found (404)
+PATCH http://localhost:8080/api/patient/9999
+Content-Type: application/json
+Accept: application/json
+
+{
+  "age": 40
+}
+
+### DELETE existing patient - No Content (204)
+DELETE http://localhost:8080/api/patient/1
+Accept: application/json
+
+### DELETE same patient again - Not Found (404)
+DELETE http://localhost:8080/api/patient/1
+Accept: application/json

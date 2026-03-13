@@ -196,3 +196,141 @@ Accept: application/json
 HTTP/1.1 404 Not Found
 Content-Length: 0
 ```
+
+---
+# Week 3
+
+### Getting a patient – Not Found (404)
+
+**Request**
+
+```http
+GET http://localhost:8080/api/patient/1
+Accept: application/json
+```
+
+**Response**
+```http 
+HTTP/1.1 404
+Content-Length: 0
+Date: Fri, 13 Mar 2026 08:24:10 GMT
+```
+
+### Getting a patient – Not Found (404, non-existing id)
+
+**Request**
+
+```http
+GET http://localhost:8080/api/patient/9999
+Accept: application/json
+```
+
+**Response**
+```http 
+HTTP/1.1 404
+Content-Length: 0
+Date: Fri, 13 Mar 2026 08:24:10 GMT
+```
+
+### Creating a patient – Created (201)
+
+**Request**
+
+```http
+POST http://localhost:8080/api/patient
+Content-Type: application/json
+Accept: application/json
+
+{
+  "name": "John Doe",
+  "age": 30,
+  "bloodType": "A",
+  "insured": true,
+  "insuranceNumber": "INS-123456"
+}
+```
+
+**Response**
+```http 
+HTTP/1.1 201
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Fri, 13 Mar 2026 08:37:36 GMT
+
+{
+  "age": 30,
+  "bloodType": "A",
+  "id": 31,
+  "insuranceNumber": "INS-123456",
+  "insured": true,
+  "name": "John Doe"
+}
+```
+
+### Updating a patient – OK (200)
+
+**Request**
+
+```http
+PATCH http://localhost:8080/api/patient/27
+Content-Type: application/json
+Accept: application/json
+
+{
+  "age": 35
+}
+```
+
+**Response**
+```http 
+HTTP/1.1 200
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Fri, 13 Mar 2026 08:24:10 GMT
+
+{
+  "age": 35,
+  "bloodType": "A",
+  "id": 28,
+  "insuranceNumber": "INS-123456",
+  "insured": true,
+  "name": "John Doe"
+}
+```
+
+### Updating a patient – Not Found (404)
+
+**Request**
+
+```http
+PATCH http://localhost:8080/api/patient/9999
+Content-Type: application/json
+Accept: application/json
+
+{
+  "age": 40
+}
+```
+
+**Response**
+```http 
+HTTP/1.1 404
+Content-Length: 0
+Date: Fri, 13 Mar 2026 08:24:11 GMT
+```
+
+### Deleting a patient – Not Found (404)
+
+**Request**
+
+```http
+DELETE http://localhost:8080/api/patient/1
+Accept: application/json
+```
+
+**Response**
+```http 
+HTTP/1.1 404
+Content-Length: 0
+Date: Fri, 13 Mar 2026 08:24:11 GMT
+```
