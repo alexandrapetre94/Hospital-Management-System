@@ -13,7 +13,10 @@ import org.mapstruct.NullValuePropertyMappingStrategy;
 public interface PatientMapper {
 
     @Mapping(target = "id", source = "id")
+    @Mapping(target = "imageUrl", source = "imageUrl")
+    @Mapping(target = "patientTypeDisplay", source = "patientTypeDisplay")
     PatientCreateDto toDto(Patient patient);
+
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "doctors", ignore = true)

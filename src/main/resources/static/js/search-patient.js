@@ -4,6 +4,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const patientList = document.getElementById("patientList");
     const totalPatients = document.getElementById("totalPatients");
 
+    const isAdmin = document.getElementById("userRole")?.dataset.admin === "true";
+
     searchBtn.addEventListener("click", () => {
         const name = searchInput.value.trim();
         if (!name) return;
@@ -34,6 +36,14 @@ document.addEventListener("DOMContentLoaded", () => {
                         ? (p.imageUrl.startsWith('/uploads/') ? p.imageUrl : '/uploads/' + p.imageUrl)
                         : '/images/default.png';
 
+                    const deleteBtn = isAdmin ? `
+                        <button type="button"
+                                class="btn btn-danger w-100 mt-2 delete-btn"
+                                data-patient-id="${p.id}">
+                            <i class="bi bi-trash"></i>
+                            Delete Patient
+                        </button>` : '';
+
                     return `
                         <div class="col-12 col-md-4">
                             <div class="card h-100 shadow-sm">
@@ -43,12 +53,7 @@ document.addEventListener("DOMContentLoaded", () => {
                                     <p class="card-text text-dark-emphasis">Age: ${p.age}</p>
                                     <p class="card-text text-dark-emphasis">${p.patientTypeDisplay}</p>
                                     <a href="/patient/${p.id}" class="btn btn-dark w-100 mt-2">View Details</a>
-                                    <button type="button"
-                                            class="btn btn-danger w-100 mt-2 delete-btn"
-                                            data-patient-id="${p.id}">
-                                        <i class="bi bi-trash"></i>
-                                        Delete Patient
-                                    </button>
+                                    ${deleteBtn}
                                 </div>
                             </div>
                         </div>

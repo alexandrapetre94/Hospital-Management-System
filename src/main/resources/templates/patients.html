@@ -7,11 +7,19 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <link rel="stylesheet" href="/css/custom.css">
+    <link rel="stylesheet" th:href="@{/css/navbar.css}">
+
 
 </head>
+
 <body class="bg-light">
 
 <div th:insert="~{navbar::navbar}"></div>
+
+<!-- hidden flag read by search-patient.js -->
+<div id="userRole"
+     th:data-admin="${#authorization.expression('hasRole(''ROLE_ADMIN'')')}">
+</div>
 
 <div class="container mt-5">
     <h1 class="text-center fs-4 text-dark-emphasis mb-4" th:text="#{page.patientList}">List of all Patients</h1>
@@ -31,6 +39,22 @@
         </div>
     </div>
 
+    <div class="row justify-content-center mb-3"
+         th:if="${#authorization.expression('isAuthenticated()')}">
+        <div class="col-12 col-md-6">
+            <div class="alert alert-dark alert-dismissible fade show text-center mb-0"
+                 role="alert">
+                You are logged in and can view full patient details
+                and add new patients. Anonymous users can only view
+                the public patient list.
+                <button type="button"
+                        class="btn-close btn-close-white"
+                        data-bs-dismiss="alert"
+                        aria-label="Close"></button>
+            </div>
+        </div>
+    </div>
+
     <div class="row justify-content-center g-4" id="patientList">
         <div class="col-12 col-md-4" th:each="patient : ${patients}">
             <div class="card h-100 shadow-sm">
@@ -39,15 +63,18 @@
                 <div class="card-body text-center">
                     <h5 class="card-title" th:text="${patient.name}"></h5>
                     <p class="card-text text-dark-emphasis">
-                        <span th:text="#{label.age}"></span>: <span th:text="${patient.age}"></span>
+                        <span th:text="#{label.age}"></span>:
+                        <span th:text="${patient.age}"></span>
                     </p>
                     <p class="card-text text-dark-emphasis" th:text="${patient.patientTypeDisplay}"></p>
+
                     <a th:href="@{/patient/{id}(id=${patient.id}, lang=${param.lang})}"
                        th:text="#{button.details}"
                        class="btn btn-dark w-100 mt-2">View Details</a>
 
                     <button type="button"
                             class="btn btn-danger w-100 mt-2 delete-btn"
+                            th:if="${#authorization.expression('hasRole(''ROLE_ADMIN'')')}"
                             th:data-patient-id="${patient.id}">
                         <i class="bi bi-trash"></i>
                         Delete Patient
@@ -58,7 +85,8 @@
     </div>
 
     <p class="text-center mt-3" id="totalPatients">
-        <span th:text="#{label.totalPatients}"></span>: <span th:text="${#lists.size(patients)}"></span>
+        <span th:text="#{label.totalPatients}"></span>:
+        <span th:text="${#lists.size(patients)}"></span>
     </p>
 </div>
 

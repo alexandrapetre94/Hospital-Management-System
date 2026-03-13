@@ -72,4 +72,23 @@ public class PatientCreateDto {
     public void setInsuranceNumber(String insuranceNumber) {
         this.insuranceNumber = insuranceNumber;
     }
+
+    private String imageUrl;
+    private String patientTypeDisplay;
+
+    public String getImageUrl() {
+        return imageUrl;
+    }
+
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
+    }
+
+    public String getPatientTypeDisplay() {
+        return patientTypeDisplay;
+    }
+
+    public void setPatientTypeDisplay(String patientTypeDisplay) {
+        this.patientTypeDisplay = patientTypeDisplay;
+    }
 }
