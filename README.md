@@ -334,3 +334,53 @@ HTTP/1.1 404
 Content-Length: 0
 Date: Fri, 13 Mar 2026 08:24:11 GMT
 ```
+
+---
+# Week 4
+
+## Users
+
+| Username | Password | Role |
+|----------|----------|------|
+| alexandra | 1234 | ROLE_USER |
+| admin | admin123 | ROLE_ADMIN |
+
+Passwords are hashed using BCrypt in the database.
+
+## Pages
+
+### Public (accessible by anyone)
+- [Patient List](http://localhost:8080/patient)
+- [Doctor List](http://localhost:8080/doctor)
+- [Appointment List](http://localhost:8080/appointment)
+
+### Requires authentication
+- [Add Patient](http://localhost:8080/patient/add)
+- [Add Doctor](http://localhost:8080/doctor/add)
+- [Add Appointment](http://localhost:8080/appointment/add)
+
+## Role-based access
+
+| Action | Anonymous | ROLE_USER | ROLE_ADMIN |
+|--------|-----------|-----------|------------|
+| View patients / doctors / appointments | yes | yes | yes |
+| Add patient / doctor / appointment | no | yes | yes |
+| Delete patient / doctor / appointment | no | no | yes |
+
+## Application-specific content for logged-in users
+
+On the **Patient List** page (`/patient`), logged-in users see an info banner:
+> "You are logged in and can view full patient details and add new patients. Anonymous users can only view the public patient list."
+
+This banner is hidden for anonymous users. The delete button on each patient card is also only visible to admins.
+
+## Login page
+
+The login page is available at [/login](http://localhost:8080/login).
+
+## Security notes
+
+- CSRF protection is currently disabled
+- Passwords are stored as BCrypt hashes
+- Users are persisted in the `users` table in PostgreSQL
+- The navbar shows the logged-in username and a logout button when authenticated

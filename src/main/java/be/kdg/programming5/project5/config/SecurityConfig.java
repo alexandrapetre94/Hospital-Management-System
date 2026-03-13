@@ -23,6 +23,7 @@ public class SecurityConfig {
                         .requestMatchers("/patient/*/edit").authenticated()
                         .requestMatchers("/doctor/add").authenticated()
                         .requestMatchers("/doctor/*/edit").authenticated()
+                        .requestMatchers("/appointment/add").authenticated()
                         .anyRequest().permitAll()
                 )
 
