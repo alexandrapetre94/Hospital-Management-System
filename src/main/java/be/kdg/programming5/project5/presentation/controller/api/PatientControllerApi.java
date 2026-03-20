@@ -68,7 +68,7 @@ public class PatientControllerApi {
         }
 
         patientMapper.updateEntityFromPatchDto(patchDto, existing);
-        patientService.addPatient(existing);
+        patientService.updatePatient(existing);
 
         PatientCreateDto responseBody = patientMapper.toDto(existing);
         return ResponseEntity.ok(responseBody);

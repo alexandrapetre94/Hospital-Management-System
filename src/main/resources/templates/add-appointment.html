@@ -11,11 +11,15 @@
 </head>
 <body class="bg-light d-flex flex-column min-vh-100">
 <div th:insert="~{navbar::navbar}"></div>
-<main class="flex-grow-1 container py-4"> <h2 class="mb-3" th:text="#{menu.addappointment}">Add Appointment</h2>
+<main class="flex-grow-1 container py-4">
+    <h2 class="mb-3" th:text="#{menu.addappointment}">Add Appointment</h2>
     <form th:action="@{/appointment/add}" th:object="${appointment}" method="post" class="card p-3 shadow-sm">
+
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
         <div class="mb-3">
             <label for="date" class="form-label" th:text="#{label.date}">Date</label>
-            <input id="date" type="date" class="form-control" th:field="*{date} " required>
+            <input id="date" type="date" class="form-control" th:field="*{date}" required>
         </div>
 
         <div class="mb-3">

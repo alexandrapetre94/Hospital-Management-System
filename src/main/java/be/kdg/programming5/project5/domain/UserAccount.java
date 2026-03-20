@@ -1,6 +1,8 @@
 package be.kdg.programming5.project5.domain;
 
 import jakarta.persistence.*;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "users")
@@ -19,6 +21,9 @@ public class UserAccount {
     @Column(nullable = false)
     private String role;
 
+    @OneToMany(mappedBy = "owner", cascade = CascadeType.ALL)
+    private List<Patient> patients = new ArrayList<>();
+
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 
@@ -30,4 +35,7 @@ public class UserAccount {
 
     public String getRole() { return role; }
     public void setRole(String role) { this.role = role; }
+
+    public List<Patient> getPatients() { return patients; }
+    public void setPatients(List<Patient> patients) { this.patients = patients; }
 }

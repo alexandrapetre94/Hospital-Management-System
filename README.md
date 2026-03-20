@@ -384,3 +384,57 @@ The login page is available at [/login](http://localhost:8080/login).
 - Passwords are stored as BCrypt hashes
 - Users are persisted in the `users` table in PostgreSQL
 - The navbar shows the logged-in username and a logout button when authenticated
+
+
+# Week 5
+
+## Users
+
+| Username   | Password  | Role        |
+|------------|-----------|-------------|
+| alexandra  | 1234      | ROLE_USER   |
+| admin      | admin123  | ROLE_ADMIN  |
+
+Passwords are stored as BCrypt hashes in the database.
+
+## Roles & Access Rights
+
+| Action               | Guest | ROLE_USER (own) | ROLE_USER (other) | ROLE_ADMIN |
+|----------------------|-------|-----------------|-------------------|------------|
+| View patient list    | yes   | yes             | yes               | yes        |
+| View patient details | yes   | yes             | yes               | yes        |
+| Add patient          | no    | yes             | -                 | yes        |
+| Edit patient         | no    | yes             | no                | yes        |
+| Delete patient       | no    | yes             | no                | yes        |
+| View doctors         | yes   | yes             | yes               | yes        |
+| Add doctor           | no    | no              | no                | yes        |
+| View appointments    | yes   | yes             | yes               | yes        |
+| Add appointment      | no    | no              | no                | yes        |
+
+## Hidden UI Elements
+
+Unauthenticated users cannot see:
+- Edit and Delete buttons on patient cards and detail pages
+
+Link to patient list: [http://localhost:8080/patient](http://localhost:8080/patient)
+
+## User-Entity Association
+
+Each `Patient` has an `owner` field (many-to-one association with `UserAccount`). When a logged-in user creates a patient, they are automatically set as the owner of that record.
+
+- Only the owner or an admin can edit or delete a patient.
+- Two users with the same role (ROLE_USER) cannot modify each other's patients.
+- Ownership is enforced in the backend (controller checks) and in the UI (buttons are hidden for non-owners).
+
+Link to patient details: [http://localhost:8080/patient/1](http://localhost:8080/patient/1)
+
+## REST API Authentication
+
+- GET /api/patient/** — public, no authentication required
+- POST /api/patient/** — requires authentication
+- PATCH /api/patient/** — requires authentication
+- DELETE /api/patient/** — requires authentication
+
+## CSRF Protection
+
+CSRF protection is enabled for all HTML form submissions. Every POST form includes a hidden `_csrf` token field. The REST API endpoints under `/api/**` are excluded from CSRF protection as they are called via JavaScript fetch with a CSRF header.

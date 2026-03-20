@@ -46,6 +46,11 @@ public class Patient {
     @JoinColumn(name = "family_doctor_id")
     private Doctor familyDoctor;
 
+    @JsonIgnore
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "owner_id")
+    private UserAccount owner;
+
     public Patient() {}
 
     public Patient(String name, int age, BloodType bloodType, String imageUrl, boolean insured) {
@@ -73,6 +78,7 @@ public class Patient {
 
     public List<Appointment> getAppointments() { return appointments; }
     public void setAppointments(List<Appointment> appointments) { this.appointments = appointments; }
+
     public void addAppointment(Appointment appointment) {
         if (!appointments.contains(appointment)) appointments.add(appointment);
     }
@@ -88,6 +94,9 @@ public class Patient {
 
     public Doctor getFamilyDoctor() { return familyDoctor; }
     public void setFamilyDoctor(Doctor familyDoctor) { this.familyDoctor = familyDoctor; }
+
+    public UserAccount getOwner() { return owner; }
+    public void setOwner(UserAccount owner) { this.owner = owner; }
 
     @Transient
     public String getPatientTypeDisplay() {

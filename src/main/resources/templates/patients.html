@@ -81,21 +81,23 @@
                        th:text="#{button.details}"
                        class="btn btn-dark w-100 mt-2">View Details</a>
 
-                    <!-- Edit button (authenticated users only) -->
-                    <a th:href="@{'/patient/' + ${patient.id} + '/edit'}"
-                       class="btn btn-outline-primary w-100 mt-2"
-                       sec:authorize="isAuthenticated()">
-                        <i class="bi bi-pencil-square"></i>
-                        <span th:text="#{button.edit}">Edit</span>
-                    </a>
+                    <!-- Edit button: owner or admin -->
+                    <th:block th:with="isOwner=${patient.owner != null and #authentication.name == patient.owner.username}">
+                        <a th:if="${isOwner or #authorization.expression('hasRole(''ROLE_ADMIN'')')}"
+                           th:href="@{'/patient/' + ${patient.id} + '/edit'}"
+                           class="btn btn-outline-primary w-100 mt-2">
+                            <i class="bi bi-pencil-square"></i>
+                            <span th:text="#{button.edit}">Edit</span>
+                        </a>
 
-                    <!-- Delete button (admin only) -->
-                    <button type="button"
-                            class="btn btn-danger w-100 mt-2 delete-btn"
-                            sec:authorize="hasRole('ROLE_ADMIN')"
-                            th:data-patient-id="${patient.id}">
-                        <span class="bi bi-trash" th:text="#{patient.remove}"></span>
-                    </button>
+                        <!-- Delete button: owner or admin -->
+                        <button type="button"
+                                th:if="${isOwner or #authorization.expression('hasRole(''ROLE_ADMIN'')')}"
+                                class="btn btn-danger w-100 mt-2 delete-btn"
+                                th:data-patient-id="${patient.id}">
+                            <span class="bi bi-trash" th:text="#{patient.remove}"></span>
+                        </button>
+                    </th:block>
 
                 </div>
             </div>

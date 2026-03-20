@@ -25,7 +25,8 @@
           method="post"
           enctype="multipart/form-data">
 
-      <!-- Name -->
+      <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
       <div class="mb-3">
         <label class="form-label fw-semibold">Name</label>
         <input type="text" class="form-control"
@@ -34,7 +35,6 @@
         <div class="invalid-feedback" th:errors="*{name}"></div>
       </div>
 
-      <!-- Age -->
       <div class="mb-3">
         <label class="form-label fw-semibold">Age</label>
         <input type="number" class="form-control"
@@ -43,33 +43,24 @@
         <div class="invalid-feedback" th:errors="*{age}"></div>
       </div>
 
-      <!-- Blood Type -->
       <div class="mb-3">
         <label class="form-label fw-semibold">Blood Type</label>
         <select class="form-select" th:field="*{bloodType}">
           <option value="">-- Select --</option>
-          <option th:each="bt : ${bloodTypes}"
-                  th:value="${bt}"
-                  th:text="${bt}">
-          </option>
+          <option th:each="bt : ${bloodTypes}" th:value="${bt}" th:text="${bt}"></option>
         </select>
       </div>
 
-      <!-- Insured -->
       <div class="mb-3 form-check">
-        <input type="checkbox" class="form-check-input"
-               th:field="*{insured}" id="insured">
+        <input type="checkbox" class="form-check-input" th:field="*{insured}" id="insured">
         <label class="form-check-label" for="insured">Insured</label>
       </div>
 
-      <!-- Insurance Number -->
       <div class="mb-3">
         <label class="form-label fw-semibold">Insurance Number</label>
-        <input type="text" class="form-control"
-               th:field="*{insuranceNumber}">
+        <input type="text" class="form-control" th:field="*{insuranceNumber}">
       </div>
 
-      <!-- Family Doctor — plain name, NOT th:field (PatientEditViewModel has no familyDoctor field) -->
       <div class="mb-3">
         <label class="form-label fw-semibold">Family Doctor</label>
         <select class="form-select" name="familyDoctorId">
@@ -82,20 +73,16 @@
         </select>
       </div>
 
-      <!-- Photo -->
       <div class="mb-4">
         <label class="form-label fw-semibold">Photo (leave empty to keep current)</label>
         <input type="file" class="form-control" th:field="*{imageFile}" accept="image/*">
       </div>
 
-      <!-- Buttons -->
       <div class="d-flex gap-2">
         <button type="submit" class="btn btn-primary">
           <i class="bi bi-save"></i> Save Changes
         </button>
-        <a th:href="@{/patient/{id}(id=${patientId})}" class="btn btn-secondary">
-          Cancel
-        </a>
+        <a th:href="@{/patient/{id}(id=${patientId})}" class="btn btn-secondary">Cancel</a>
       </div>
 
     </form>
@@ -103,6 +90,5 @@
 </main>
 
 <div th:insert="~{footer::footer}"></div>
-
 </body>
 </html>
