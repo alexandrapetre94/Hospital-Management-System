@@ -37,22 +37,19 @@
                 </ul>
 
                 <div class="d-flex align-items-center">
-                    <!-- Language buttons -->
                     <a th:href="@{${currentPath}(lang='en')}" class="btn btn-outline-light btn-sm me-2">EN</a>
                     <a th:href="@{${currentPath}(lang='fr')}" class="btn btn-outline-light btn-sm me-3">FR</a>
 
-                    <!-- Auth info -->
                     <span class="navbar-text text-light me-2"
                           th:if="${#authorization.expression('isAuthenticated()')}">
     <strong th:text="${#authentication.name}">user</strong>
 </span>
 
-                    <span class="navbar-text text-light me-2"
+                    <span th:text="#{navbar.loggedout}" class="navbar-text text-light me-2"
                           th:if="${#authorization.expression('isAnonymous()')}">
     Logged out
 </span>
 
-                    <!-- Login / Logout -->
                     <a th:if="${#authorization.expression('isAnonymous()')}"
                        th:href="@{/login}"
                        class="btn btn-outline-light btn-sm">

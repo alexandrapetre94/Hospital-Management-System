@@ -16,4 +16,7 @@ public class InsuredPatient extends Patient {
         super(name, age, bloodType, imageUrl, true);
         this.setInsuranceNumber(insuranceNumber);
     }
+
+    @Override
+    public boolean isInsured() { return true; }
 }

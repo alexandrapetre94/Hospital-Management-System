@@ -2,6 +2,7 @@ package be.kdg.programming5.project5.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.SecurityFilterChain;
@@ -17,16 +18,21 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/", "/home", "/css/**", "/js/**", "/images/**", "/webjars/**").permitAll()
                         .requestMatchers("/login", "/logout").permitAll()
+
                         .requestMatchers("/patient", "/patient/ordered", "/patient/search").permitAll()
-                        .requestMatchers("/api/patient/**").permitAll()
                         .requestMatchers("/patient/add").authenticated()
                         .requestMatchers("/patient/*/edit").authenticated()
                         .requestMatchers("/doctor/add").authenticated()
                         .requestMatchers("/doctor/*/edit").authenticated()
                         .requestMatchers("/appointment/add").authenticated()
+
+                        .requestMatchers(HttpMethod.GET, "/api/patient/**").permitAll()
+                        .requestMatchers(HttpMethod.PATCH, "/api/patient/**").authenticated()
+                        .requestMatchers(HttpMethod.POST, "/api/patient/**").authenticated()
+                        .requestMatchers(HttpMethod.DELETE, "/api/patient/**").authenticated()
+
                         .anyRequest().permitAll()
                 )
-
                 .formLogin(login -> login
                         .loginPage("/login")
                         .loginProcessingUrl("/login")
@@ -41,4 +47,5 @@ public class SecurityConfig {
 
         return http.build();
     }
+
 }

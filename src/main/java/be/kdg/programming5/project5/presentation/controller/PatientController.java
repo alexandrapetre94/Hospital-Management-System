@@ -1,6 +1,7 @@
 package be.kdg.programming5.project5.presentation.controller;
 
 import be.kdg.programming5.project5.domain.*;
+import be.kdg.programming5.project5.presentation.viewmodel.PatientEditViewModel;
 import be.kdg.programming5.project5.presentation.viewmodel.PatientViewModel;
 import be.kdg.programming5.project5.service.ConsultationService;
 import be.kdg.programming5.project5.service.DoctorServiceJpa;
@@ -149,4 +150,82 @@ public class PatientController {
             }
         }
     }
+
+    @GetMapping("/{id}/edit")
+    public String showEditPatientForm(@PathVariable Integer id, Model model) {
+        Patient patient = patientService.getPatientById(id);
+        if (patient == null) {
+            return "redirect:/patient";
+        }
+
+        PatientEditViewModel editVM = new PatientEditViewModel();
+        editVM.setName(patient.getName());
+        editVM.setAge(patient.getAge());
+        editVM.setBloodType(patient.getBloodType());
+        editVM.setInsured(patient.isInsured());
+        editVM.setInsuranceNumber(patient.getInsuranceNumber());
+        editVM.setImageUrl(patient.getImageUrl());
+
+        Integer currentFamilyDoctorId = (patient.getFamilyDoctor() != null)
+                ? patient.getFamilyDoctor().getId()
+                : null;
+
+        model.addAttribute("patientVM", editVM);
+        model.addAttribute("patientId", id);
+        model.addAttribute("bloodTypes", BloodType.values());
+        model.addAttribute("doctors", allDoctors);
+        model.addAttribute("currentFamilyDoctorId", currentFamilyDoctorId);
+
+        return "edit-patient";
+    }
+
+
+    @PostMapping("/{id}/edit")
+    public String editPatientSubmit(
+            @PathVariable Integer id,
+            @Valid @ModelAttribute("patientVM") PatientEditViewModel patientVM,
+            @RequestParam(value = "familyDoctorId", required = false) Integer familyDoctorId,
+            BindingResult bindingResult,
+            Model model
+    ) throws IOException {
+
+        if (bindingResult.hasErrors()) {
+            model.addAttribute("patientId", id);
+            model.addAttribute("bloodTypes", BloodType.values());
+            model.addAttribute("doctors", allDoctors);
+            return "edit-patient";
+        }
+
+        Patient existing = patientService.getPatientById(id);
+        if (existing == null) {
+            return "redirect:/patient";
+        }
+
+        existing.setName(patientVM.getName());
+        existing.setAge(patientVM.getAge());
+        existing.setBloodType(patientVM.getBloodType());
+        existing.setInsured(patientVM.isInsured());
+        existing.setInsuranceNumber(patientVM.getInsuranceNumber());
+
+        if (familyDoctorId != null) {
+            existing.setFamilyDoctor(doctorServiceJpa.getDoctorById(familyDoctorId));
+        } else {
+            existing.setFamilyDoctor(null);
+        }
+
+        if (patientVM.getImageFile() != null && !patientVM.getImageFile().isEmpty()) {
+            String originalFilename = Path.of(patientVM.getImageFile().getOriginalFilename())
+                    .getFileName().toString();
+            String safeFilename = System.currentTimeMillis() + "_" +
+                    originalFilename.replaceAll("[^a-zA-Z0-9\\.\\-]", "_");
+            Path targetPath = Paths.get(UPLOAD_DIR, safeFilename);
+            Files.copy(patientVM.getImageFile().getInputStream(), targetPath);
+            existing.setImageUrl("/uploads/" + safeFilename);
+        }
+
+        patientService.updatePatient(existing);
+        return "redirect:/patient/" + id;
+    }
+
+
 }

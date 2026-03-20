@@ -4,6 +4,7 @@ import be.kdg.programming5.project5.domain.BloodType;
 import be.kdg.programming5.project5.domain.Patient;
 import be.kdg.programming5.project5.service.interfaces.PatientServiceInterface;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
@@ -49,9 +50,6 @@ public class PatientService {
         return delegate.searchPatientsByLastName(name);
     }
 
-    /**
-     * For MVC search: throws if empty, so you can show an error page or message.
-     */
     public List<Patient> getPatientsByLastName(String name) {
         List<Patient> patients = delegate.searchPatientsByLastName(name);
         if (patients.isEmpty()) {
@@ -79,5 +77,11 @@ public class PatientService {
     public void deleteById(Long id) {
         delegate.deletePatient(id.intValue());
     }
-    
+
+    public void updatePatient(Patient patient) {
+        delegate.updatePatient(patient);
+    }
+
+
+
 }

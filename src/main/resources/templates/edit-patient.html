@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Edit Patient</title>
+  <link href="//cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <link href="//cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" th:href="@{/css/custom.css}">
+  <link rel="stylesheet" th:href="@{/css/navbar.css}">
+</head>
+<body class="bg-light d-flex flex-column min-vh-100">
+
+<div th:insert="~{navbar::navbar}"></div>
+
+<main class="flex-grow-1 d-flex justify-content-center align-items-start py-5">
+  <div class="card shadow p-4" style="min-width: 420px; max-width: 600px; width: 100%;">
+
+    <h3 class="mb-4">
+      <i class="bi bi-pencil-square"></i> Edit Patient
+    </h3>
+
+    <form th:action="@{/patient/{id}/edit(id=${patientId})}"
+          th:object="${patientVM}"
+          method="post"
+          enctype="multipart/form-data">
+
+      <!-- Name -->
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Name</label>
+        <input type="text" class="form-control"
+               th:field="*{name}"
+               th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'">
+        <div class="invalid-feedback" th:errors="*{name}"></div>
+      </div>
+
+      <!-- Age -->
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Age</label>
+        <input type="number" class="form-control"
+               th:field="*{age}"
+               th:classappend="${#fields.hasErrors('age')} ? 'is-invalid'">
+        <div class="invalid-feedback" th:errors="*{age}"></div>
+      </div>
+
+      <!-- Blood Type -->
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Blood Type</label>
+        <select class="form-select" th:field="*{bloodType}">
+          <option value="">-- Select --</option>
+          <option th:each="bt : ${bloodTypes}"
+                  th:value="${bt}"
+                  th:text="${bt}">
+          </option>
+        </select>
+      </div>
+
+      <!-- Insured -->
+      <div class="mb-3 form-check">
+        <input type="checkbox" class="form-check-input"
+               th:field="*{insured}" id="insured">
+        <label class="form-check-label" for="insured">Insured</label>
+      </div>
+
+      <!-- Insurance Number -->
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Insurance Number</label>
+        <input type="text" class="form-control"
+               th:field="*{insuranceNumber}">
+      </div>
+
+      <!-- Family Doctor — plain name, NOT th:field (PatientEditViewModel has no familyDoctor field) -->
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Family Doctor</label>
+        <select class="form-select" name="familyDoctorId">
+          <option value="">-- None --</option>
+          <option th:each="doc : ${doctors}"
+                  th:value="${doc.id}"
+                  th:text="${doc.name}"
+                  th:selected="${currentFamilyDoctorId != null and currentFamilyDoctorId == doc.id}">
+          </option>
+        </select>
+      </div>
+
+      <!-- Photo -->
+      <div class="mb-4">
+        <label class="form-label fw-semibold">Photo (leave empty to keep current)</label>
+        <input type="file" class="form-control" th:field="*{imageFile}" accept="image/*">
+      </div>
+
+      <!-- Buttons -->
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary">
+          <i class="bi bi-save"></i> Save Changes
+        </button>
+        <a th:href="@{/patient/{id}(id=${patientId})}" class="btn btn-secondary">
+          Cancel
+        </a>
+      </div>
+
+    </form>
+  </div>
+</main>
+
+<div th:insert="~{footer::footer}"></div>
+
+</body>
+</html>

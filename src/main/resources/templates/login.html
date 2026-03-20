@@ -23,12 +23,12 @@
         <div class="text-center">
         <br>
         <h2>HospitalMS</h2>
-          <p>Login using your credentials.</p>
+          <span th:text="#{login.text}">Login using your credentials. </span>
         <br><br>
       </div>
         <form th:action="@{/login}" method="post">
           <div class="mb-3">
-            <label for="username" class="form-label">Username (email)</label>
+            <label for="username" class="form-label" th:text="#{login.username}">Username</label>
             <input id="username"
                    name="username"
                    type="text"
@@ -37,7 +37,7 @@
           </div>
 
           <div class="mb-3">
-            <label for="password" class="form-label">Password</label>
+            <label for="password" class="form-label" th:text="#{login.password}">Password</label>
             <input id="password"
                    name="password"
                    type="password"

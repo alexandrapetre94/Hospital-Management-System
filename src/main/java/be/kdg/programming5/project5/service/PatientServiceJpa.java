@@ -58,7 +58,13 @@ public class PatientServiceJpa implements PatientServiceInterface {
     @Override
     @Transactional
     public void addPatient(Patient patient) {
-        patient.setId(null);
+        patient.setId(null); // force INSERT for new patients
+        patientRepository.save(patient);
+    }
+
+    @Override
+    @Transactional
+    public void updatePatient(Patient patient) {
         patientRepository.save(patient);
     }
 

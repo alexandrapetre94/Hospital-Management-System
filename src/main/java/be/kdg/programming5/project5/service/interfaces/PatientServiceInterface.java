@@ -7,6 +7,7 @@ import java.util.List;
 
 public interface PatientServiceInterface {
     void addPatient(Patient patient);
+    void updatePatient(Patient patient);   // NEW
     List<Patient> getAllPatients();
     List<Patient> getPatientsByBloodType(BloodType bloodType);
     Patient getPatientById(int id);
