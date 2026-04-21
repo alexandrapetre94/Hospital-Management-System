@@ -3,7 +3,7 @@ package be.kdg.programming5.project5.presentation.controller;
 import be.kdg.programming5.project5.domain.*;
 import be.kdg.programming5.project5.presentation.viewmodel.PatientEditViewModel;
 import be.kdg.programming5.project5.presentation.viewmodel.PatientViewModel;
-import be.kdg.programming5.project5.repository.jpa.UserAccountRepository;
+import be.kdg.programming5.project5.repository.UserAccountRepository;
 import be.kdg.programming5.project5.service.ConsultationService;
 import be.kdg.programming5.project5.service.DoctorServiceJpa;
 import be.kdg.programming5.project5.service.PatientService;
@@ -56,14 +56,14 @@ public class PatientController {
         var patients = patientService.getAllPatients();
         patients.forEach(this::preparePatientImage);
         model.addAttribute("patients", patients);
-        return "patients";
+        return "patient/patients";
     }
 
     @GetMapping("/ordered")
     public String showPatientsOrdered(Model model) {
         List<?> patients = patientService.getAllPatientsOrdered();
         model.addAttribute("patients", patients);
-        return "patients";
+        return "patient/patients";
     }
 
     @GetMapping("/search")
@@ -71,7 +71,7 @@ public class PatientController {
         List<Patient> patients = patientService.getPatientsByLastName(name);
         patients.forEach(this::preparePatientImage);
         model.addAttribute("patients", patients);
-        return "patients";
+        return "patient/patients";
     }
 
     @GetMapping("/add")
@@ -79,7 +79,7 @@ public class PatientController {
         model.addAttribute("patientVM", new PatientViewModel());
         model.addAttribute("bloodTypes", BloodType.values());
         model.addAttribute("doctors", allDoctors);
-        return "add-patient";
+        return "patient/add-patient";
     }
 
     @PostMapping("/add")
@@ -93,7 +93,7 @@ public class PatientController {
         if (bindingResult.hasErrors()) {
             model.addAttribute("bloodTypes", BloodType.values());
             model.addAttribute("doctors", allDoctors);
-            return "add-patient";
+            return "patient/add-patient";
         }
 
         if (patientVM.getImageFile() != null && !patientVM.getImageFile().isEmpty()) {
@@ -150,13 +150,14 @@ public class PatientController {
         model.addAttribute("doctors", patient.getDoctors());
         model.addAttribute("appointments", patient.getAppointments());
         model.addAttribute("canEdit", isAdmin || isOwner);
-        return "details-patient";
+        return "patient/details-patient";
     }
 
     @PostMapping("/{id}/delete")
     public String deletePatient(@PathVariable("id") int id) {
         Patient patient = patientService.getPatientById(id);
-        if (patient == null) return "redirect:/patient";
+        if (patient == null)
+            return "redirect:/patient";
 
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         boolean isAdmin = auth.getAuthorities().stream()
@@ -175,7 +176,8 @@ public class PatientController {
     @GetMapping("/{id}/edit")
     public String showEditPatientForm(@PathVariable Integer id, Model model) {
         Patient patient = patientService.getPatientById(id);
-        if (patient == null) return "redirect:/patient";
+        if (patient == null)
+            return "redirect:/patient";
 
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         boolean isAdmin = auth.getAuthorities().stream()
@@ -205,7 +207,7 @@ public class PatientController {
         model.addAttribute("doctors", allDoctors);
         model.addAttribute("currentFamilyDoctorId", currentFamilyDoctorId);
 
-        return "edit-patient";
+        return "patient/edit-patient";
     }
 
     @PostMapping("/{id}/edit")
@@ -221,11 +223,12 @@ public class PatientController {
             model.addAttribute("patientId", id);
             model.addAttribute("bloodTypes", BloodType.values());
             model.addAttribute("doctors", allDoctors);
-            return "edit-patient";
+            return "patient/edit-patient";
         }
 
         Patient existing = patientService.getPatientById(id);
-        if (existing == null) return "redirect:/patient";
+        if (existing == null)
+            return "redirect:/patient";
 
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         boolean isAdmin = auth.getAuthorities().stream()
