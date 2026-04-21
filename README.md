@@ -441,3 +441,42 @@ Link to patient details: [http://localhost:8080/patient/1](http://localhost:8080
 
 CSRF protection is enabled for all HTML form submissions. Every POST form includes a hidden `_csrf` token field.
 The REST API endpoints under `/api/**` are excluded from CSRF protection as they are called via JavaScript fetch with a CSRF header.
+
+# Week 6
+
+## Spring profiles
+
+This application uses Spring profiles to separate development and testing configuration:
+
+- `dev`: used for local development.
+    - Connects to the `hospital` PostgreSQL database.
+    - Configuration is in `src/main/resources/application-dev.properties`, merged with `application.properties` when the `dev` profile is active.
+
+- `test`: used for automated tests.
+    - Connects to the separate `hospital_test` PostgreSQL database.
+    - Configuration is in `src/test/resources/application-test.properties`, which is merged with the main `application.properties` when the `test` profile is active.
+    - Test classes are annotated with `@ActiveProfiles("test")`, so the `test` profile is automatically applied during test execution.
+
+This setup ensures that tests never touch development data and always run against an isolated test database.
+
+## Running the application
+
+For development, start the application with the `dev` profile:
+
+```bash
+SPRING_PROFILES_ACTIVE=dev ./gradlew bootRun
+```
+
+This will use the `hospital` database and the settings from `application-dev.properties`.
+
+## Running the tests
+
+Make sure the `hospital_test` PostgreSQL database exists locally.
+
+Run all tests with the `test` profile:
+
+```bash
+SPRING_PROFILES_ACTIVE=test ./gradlew test
+```
+
+All test classes also use `@ActiveProfiles("test")`, so they use the `test` profile and the `hospital_test` database regardless of the default profile.
