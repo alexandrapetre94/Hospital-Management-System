@@ -1,4 +1,4 @@
-package be.kdg.programming5.project5.repository.jpa;
+package be.kdg.programming5.project5.repository;
 
 import be.kdg.programming5.project5.domain.UserAccount;
 import org.springframework.data.jpa.repository.JpaRepository;

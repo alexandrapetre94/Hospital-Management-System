@@ -1,7 +1,7 @@
 package be.kdg.programming5.project5.service;
 
 import be.kdg.programming5.project5.domain.Appointment;
-import be.kdg.programming5.project5.repository.jpa.AppointmentJpaRepository;
+import be.kdg.programming5.project5.repository.AppointmentRepository;
 import be.kdg.programming5.project5.service.interfaces.AppointmentServiceInterface;
 
 import org.springframework.stereotype.Service;
@@ -13,9 +13,9 @@ import java.util.Optional;
 @Service
 public class AppointmentServiceJpa implements AppointmentServiceInterface {
 
-    private final AppointmentJpaRepository repo;
+    private final AppointmentRepository repo;
 
-    public AppointmentServiceJpa(AppointmentJpaRepository repo) {
+    public AppointmentServiceJpa(AppointmentRepository repo) {
         this.repo = repo;
     }
 

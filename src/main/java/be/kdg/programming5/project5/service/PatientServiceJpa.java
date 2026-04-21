@@ -2,10 +2,10 @@ package be.kdg.programming5.project5.service;
 
 import be.kdg.programming5.project5.domain.BloodType;
 import be.kdg.programming5.project5.domain.Patient;
-import be.kdg.programming5.project5.repository.jpa.PatientJpaRepository;
-import be.kdg.programming5.project5.repository.jpa.DoctorJpaRepository;
-import be.kdg.programming5.project5.repository.jpa.AppointmentJpaRepository;
-import be.kdg.programming5.project5.repository.jpa.ConsultationRepository;
+import be.kdg.programming5.project5.repository.PatientRepository;
+import be.kdg.programming5.project5.repository.DoctorRepository;
+import be.kdg.programming5.project5.repository.AppointmentRepository;
+import be.kdg.programming5.project5.repository.ConsultationRepository;
 import be.kdg.programming5.project5.service.interfaces.PatientServiceInterface;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.stereotype.Service;
@@ -16,14 +16,14 @@ import java.util.List;
 @Service
 public class PatientServiceJpa implements PatientServiceInterface {
 
-    private final PatientJpaRepository patientRepository;
-    private final DoctorJpaRepository doctorRepository;
-    private final AppointmentJpaRepository appointmentRepository;
+    private final PatientRepository patientRepository;
+    private final DoctorRepository doctorRepository;
+    private final AppointmentRepository appointmentRepository;
     private final ConsultationRepository consultationRepository;
 
-    public PatientServiceJpa(PatientJpaRepository patientRepository,
-                             DoctorJpaRepository doctorRepository,
-                             AppointmentJpaRepository appointmentRepository,
+    public PatientServiceJpa(PatientRepository patientRepository,
+                             DoctorRepository doctorRepository,
+                             AppointmentRepository appointmentRepository,
                              ConsultationRepository consultationRepository) {
         this.patientRepository = patientRepository;
         this.doctorRepository = doctorRepository;

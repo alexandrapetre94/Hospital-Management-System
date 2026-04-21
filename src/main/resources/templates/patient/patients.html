@@ -12,7 +12,7 @@
 
 <body class="bg-light">
 
-<div th:insert="~{navbar::navbar}"></div>
+<div th:insert="~{fragment/navbar::navbar}"></div>
 
 <div id="userRole"
      th:data-admin="${#authorization.expression('hasRole(''ROLE_ADMIN'')')}">
@@ -110,7 +110,7 @@
     </p>
 </div>
 
-<div th:insert="~{footer::footer}"></div>
+<div th:insert="~{fragment/footer::footer}"></div>
 
 <script th:src="@{/js/delete-patient.js}"></script>
 <script th:src="@{/js/search-patient.js}"></script>

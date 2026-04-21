@@ -33,7 +33,7 @@ public class AppointmentController {
     public String showAppointments(Model model) {
         List<Appointment> appointments = appointmentService.getAllAppointments();
         model.addAttribute("appointments", appointments);
-        return "appointments";
+        return "appointment/appointments";
     }
 
     @GetMapping("/{id}")
@@ -51,7 +51,7 @@ public class AppointmentController {
         model.addAttribute("doctor", doctor);
         model.addAttribute("patient", patient);
 
-        return "details-appointment";
+        return "appointment/details-appointment";
     }
 
     @PostMapping("/{id}/delete")
@@ -66,7 +66,7 @@ public class AppointmentController {
         model.addAttribute("appointment", empty);
         model.addAttribute("doctors", doctorService.getAllDoctors());
         model.addAttribute("patients", patientService.getAllPatients());
-        return "add-appointment";
+        return "appointment/add-appointment";
     }
 
     @PostMapping("/add")
