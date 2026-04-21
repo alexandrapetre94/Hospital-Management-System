@@ -1,7 +1,7 @@
 package be.kdg.programming5.project5.service;
 
 import be.kdg.programming5.project5.domain.Consultation;
-import be.kdg.programming5.project5.repository.jpa.ConsultationRepository;
+import be.kdg.programming5.project5.repository.ConsultationRepository;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 

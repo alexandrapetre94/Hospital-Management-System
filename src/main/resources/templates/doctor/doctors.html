@@ -11,7 +11,7 @@
 </head>
 <body class="bg-light">
 
-<div th:insert="~{navbar::navbar}"></div>
+<div th:insert="~{fragment/navbar::navbar}"></div>
 
 <div class="container mt-5">
   <h1 class="text-center fs-4 text-dark-emphasis mb-4" th:text="#{page.doctorList}">List of all Doctors</h1>
@@ -43,6 +43,6 @@
   </p>
 </div>
 
-<div th:insert="~{footer::footer}"></div>
+<div th:insert="~{fragment/footer::footer}"></div>
 </body>
 </html>

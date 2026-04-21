@@ -51,14 +51,14 @@ public class DoctorController {
         }
 
         model.addAttribute("doctors", doctors);
-        return "doctors";
+        return "doctor/doctors";
     }
 
     @GetMapping("/add")
     public String showAddDoctorForm(Model model) {
         model.addAttribute("doctorVM", new DoctorViewModel());
         model.addAttribute("specializations", Specialization.values());
-        return "add-doctor";
+        return "doctor/add-doctor";
     }
 
     @PostMapping("/add")
@@ -70,7 +70,7 @@ public class DoctorController {
 
         if (bindingResult.hasErrors()) {
             model.addAttribute("specializations", Specialization.values());
-            return "add-doctor";
+            return "doctor/add-doctor";
         }
 
         if (doctorVM.getImageFile() != null && !doctorVM.getImageFile().isEmpty()) {
@@ -108,7 +108,7 @@ public class DoctorController {
         model.addAttribute("doctor", doctor);
         model.addAttribute("appointments", doctorService.getAppointmentsForDoctor(id));
 
-        return "details-doctor";
+        return "doctor/details-doctor";
     }
 
     @PostMapping("/{id}/delete")

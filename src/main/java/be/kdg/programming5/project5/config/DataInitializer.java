@@ -1,8 +1,8 @@
 package be.kdg.programming5.project5.config;
 
 import be.kdg.programming5.project5.domain.*;
-import be.kdg.programming5.project5.repository.jpa.PatientJpaRepository;
-import be.kdg.programming5.project5.repository.jpa.UserAccountRepository;
+import be.kdg.programming5.project5.repository.PatientRepository;
+import be.kdg.programming5.project5.repository.UserAccountRepository;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -13,7 +13,7 @@ public class DataInitializer {
 
     @Bean
     CommandLineRunner initUsers(UserAccountRepository userRepo,
-                                PatientJpaRepository patientRepo,
+                                PatientRepository patientRepo,
                                 PasswordEncoder encoder) {
         return args -> {
             if (userRepo.count() == 0) {

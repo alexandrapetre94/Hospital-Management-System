@@ -11,7 +11,7 @@
 
 </head>
 <body class="bg-light d-flex flex-column min-vh-100">
-<div th:insert="~{navbar::navbar}"></div>
+<div th:insert="~{fragment/navbar::navbar}"></div>
 <main class="flex-grow-1 d-flex justify-content-center align-items-start py-5">
     <div class="card shadow doctor-card text-center">
         <img th:if="${doctor.imageUrl != null}" th:src="@{${doctor.imageUrl}}" class="card-img-top rounded-circle mx-auto doctor-img" alt="Doctor Image">
@@ -83,6 +83,6 @@
     </div>
 </div>
 </main>
-<div th:insert="~{footer::footer}"></div>
+<div th:insert="~{fragment/footer::footer}"></div>
 </body>
 </html>

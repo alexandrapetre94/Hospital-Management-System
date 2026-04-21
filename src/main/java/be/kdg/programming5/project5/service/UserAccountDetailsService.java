@@ -1,7 +1,7 @@
 package be.kdg.programming5.project5.service;
 
 import be.kdg.programming5.project5.domain.UserAccount;
-import be.kdg.programming5.project5.repository.jpa.UserAccountRepository;
+import be.kdg.programming5.project5.repository.UserAccountRepository;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;

@@ -1,4 +1,4 @@
-package be.kdg.programming5.project5.repository.jpa;
+package be.kdg.programming5.project5.repository;
 
 import be.kdg.programming5.project5.domain.BloodType;
 import be.kdg.programming5.project5.domain.Patient;
@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface PatientJpaRepository extends JpaRepository<Patient, Integer> {
+public interface PatientRepository extends JpaRepository<Patient, Integer> {
 
     List<Patient> findByBloodType(BloodType bloodType);
 

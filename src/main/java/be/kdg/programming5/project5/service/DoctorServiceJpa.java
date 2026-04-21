@@ -4,7 +4,7 @@ import be.kdg.programming5.project5.domain.Appointment;
 import be.kdg.programming5.project5.domain.Doctor;
 import be.kdg.programming5.project5.domain.Patient;
 import be.kdg.programming5.project5.domain.Specialization;
-import be.kdg.programming5.project5.repository.jpa.DoctorJpaRepository;
+import be.kdg.programming5.project5.repository.DoctorRepository;
 import be.kdg.programming5.project5.service.interfaces.DoctorServiceInterface;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,9 +14,9 @@ import java.util.List;
 @Service
 public class DoctorServiceJpa implements DoctorServiceInterface {
 
-    private final DoctorJpaRepository doctorRepository;
+    private final DoctorRepository doctorRepository;
 
-    public DoctorServiceJpa(DoctorJpaRepository doctorRepository) {
+    public DoctorServiceJpa(DoctorRepository doctorRepository) {
         this.doctorRepository = doctorRepository;
     }
 
