@@ -65,7 +65,7 @@
                 </a>
             </div>
 
-            <div th:if="${doctors?.isEmpty() != true}" class="mt-3">
+            <div th:if="${doctors != null and !doctors.isEmpty()}" class="mt-3">
                 <p class="fw-bold text-dark" th:text="#{label.assignedDoctors}">Assigned Doctors:</p>
                 <div>
                     <a th:each="doc : ${doctors}"
@@ -89,9 +89,15 @@
                         </thead>
                         <tbody>
                         <tr th:each="appt : ${appointments}">
-                            <td th:text="${appt.date}"></td>
-                            <td th:text="${appt.cost}"></td>
-                            <td th:text="${appt.doctorId}"></td>
+                            <td th:text="${appt.date}">2025-11-21</td>
+                            <td th:text="${appt.cost}">120.0</td>
+                            <td>
+                                <a th:if="${appt.doctor != null}"
+                                   th:href="@{'/doctor/' + ${appt.doctor.id}}"
+                                   class="text-decoration-none"
+                                   th:text="${appt.doctor.name}">Doctor Name</a>
+                                <span th:if="${appt.doctor == null}" class="text-muted">Unknown</span>
+                            </td>
                             <td>
                                 <a th:href="@{'/appointment/' + ${appt.id}}"
                                    class="btn btn-sm btn-outline-primary">
@@ -105,7 +111,6 @@
                 </div>
             </div>
 
-            <!-- Edit/Delete: only owner or admin -->
             <div th:if="${canEdit}" class="mt-3 d-flex justify-content-center gap-2">
                 <a th:href="@{'/patient/' + ${patient.id} + '/edit'}"
                    class="btn btn-primary">

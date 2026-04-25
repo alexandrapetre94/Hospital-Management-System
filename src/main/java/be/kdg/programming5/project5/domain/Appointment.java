@@ -17,37 +17,32 @@ public class Appointment {
 
     private double cost;
 
-    @Column(name = "doctor_id")
-    private Integer doctorId;
-
-    @Column(name = "patient_id")
-    private Integer patientId;
-
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "doctor_id", insertable = false, updatable = false)
+    @JoinColumn(name = "doctor_id", nullable = false)
     private Doctor doctor;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "patient_id", insertable = false, updatable = false)
+    @JoinColumn(name = "patient_id", nullable = false)
     private Patient patient;
 
     public Appointment() {}
 
-    public Appointment(Integer id, LocalDate date, double cost, Integer doctorId, Integer patientId) {
+    public Appointment(Integer id, LocalDate date, double cost, Doctor doctor, Patient patient) {
         this.id = id;
         this.date = date;
         this.cost = cost;
-        this.doctorId = doctorId;
-        this.patientId = patientId;
+        this.doctor = doctor;
+        this.patient = patient;
     }
 
-    public Appointment(LocalDate date, double cost, Integer doctorId, Integer patientId) {
-        this(null, date, cost, doctorId, patientId);
+    public Appointment(LocalDate date, double cost, Doctor doctor, Patient patient) {
+        this(null, date, cost, doctor, patient);
     }
 
     public Integer getId() {
         return id;
     }
+
     public void setId(Integer id) {
         this.id = id;
     }
@@ -55,6 +50,7 @@ public class Appointment {
     public LocalDate getDate() {
         return date;
     }
+
     public void setDate(LocalDate date) {
         this.date = date;
     }
@@ -62,47 +58,36 @@ public class Appointment {
     public double getCost() {
         return cost;
     }
+
     public void setCost(double cost) {
         this.cost = cost;
-    }
-
-    public Integer getDoctorId() {
-        return doctorId;
-    }
-    public void setDoctorId(Integer doctorId) {
-        this.doctorId = doctorId;
-    }
-
-    public Integer getPatientId() {
-        return patientId;
-    }
-    public void setPatientId(Integer patientId) {
-        this.patientId = patientId;
     }
 
     public Doctor getDoctor() {
         return doctor;
     }
+
+    public void setDoctor(Doctor doctor) {
+        this.doctor = doctor;
+    }
+
     public Patient getPatient() {
         return patient;
+    }
+
+    public void setPatient(Patient patient) {
+        this.patient = patient;
     }
 
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof Appointment that)) return false;
-
-        if (this.id != null && that.id != null) return this.id.equals(that.id);
-
-        return Double.compare(that.cost, cost) == 0 &&
-                Objects.equals(doctorId, that.doctorId) &&
-                Objects.equals(patientId, that.patientId) &&
-                Objects.equals(date, that.date);
+        return id != null && id.equals(that.id);
     }
 
     @Override
     public int hashCode() {
-        if (id != null) return id.hashCode();
-        return Objects.hash(date, cost, doctorId, patientId);
+        return getClass().hashCode();
     }
 }

@@ -7,6 +7,7 @@ import be.kdg.programming5.project5.repository.UserAccountRepository;
 import be.kdg.programming5.project5.service.ConsultationService;
 import be.kdg.programming5.project5.service.DoctorServiceJpa;
 import be.kdg.programming5.project5.service.PatientService;
+import be.kdg.programming5.project5.service.interfaces.AppointmentServiceInterface;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.Authentication;
@@ -33,16 +34,20 @@ public class PatientController {
     private final DoctorServiceJpa doctorServiceJpa;
     private final ConsultationService consultationService;
     private final UserAccountRepository userAccountRepository;
+    private final AppointmentServiceInterface appointmentService;
     private final List<Doctor> allDoctors;
     private final String UPLOAD_DIR = System.getProperty("user.dir") + "/uploads";
 
-    public PatientController(PatientService patientService, DoctorServiceJpa doctorServiceJpa,
+    public PatientController(PatientService patientService,
+                             DoctorServiceJpa doctorServiceJpa,
                              ConsultationService consultationService,
-                             UserAccountRepository userAccountRepository) {
+                             UserAccountRepository userAccountRepository,
+                             AppointmentServiceInterface appointmentService) {
         this.patientService = patientService;
         this.doctorServiceJpa = doctorServiceJpa;
         this.consultationService = consultationService;
         this.userAccountRepository = userAccountRepository;
+        this.appointmentService = appointmentService;
         this.allDoctors = doctorServiceJpa.getAllDoctors();
 
         File uploadFolder = new File(UPLOAD_DIR);
@@ -52,25 +57,38 @@ public class PatientController {
     }
 
     @GetMapping
-    public String showPatients(Model model) {
+    public String showPatients(Model model, Authentication authentication) {
         var patients = patientService.getAllPatients();
         patients.forEach(this::preparePatientImage);
+
+        String currentUsername = authentication != null ? authentication.getName() : null;
+
         model.addAttribute("patients", patients);
+        model.addAttribute("currentUsername", currentUsername);
         return "patient/patients";
     }
 
     @GetMapping("/ordered")
-    public String showPatientsOrdered(Model model) {
-        List<?> patients = patientService.getAllPatientsOrdered();
+    public String showPatientsOrdered(Model model, Authentication authentication) {
+        List<Patient> patients = patientService.getAllPatientsOrdered();
+        patients.forEach(this::preparePatientImage);
+
+        String currentUsername = authentication != null ? authentication.getName() : null;
+
         model.addAttribute("patients", patients);
+        model.addAttribute("currentUsername", currentUsername);
         return "patient/patients";
     }
 
     @GetMapping("/search")
-    public String searchPatients(@RequestParam String name, Model model) {
+    public String searchPatients(@RequestParam String name, Model model, Authentication authentication) {
         List<Patient> patients = patientService.getPatientsByLastName(name);
         patients.forEach(this::preparePatientImage);
+
+        String currentUsername = authentication != null ? authentication.getName() : null;
+
         model.addAttribute("patients", patients);
+        model.addAttribute("currentUsername", currentUsername);
         return "patient/patients";
     }
 
@@ -132,12 +150,9 @@ public class PatientController {
         return "redirect:/patient";
     }
 
-
     @GetMapping("/{id}")
     public String showPatientDetails(@PathVariable Integer id, Model model) {
         Patient patient = patientService.getPatientWithRelations(id);
-        patient.getDoctors().size();
-        patient.getAppointments().size();
         preparePatientImage(patient);
 
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
@@ -148,19 +163,19 @@ public class PatientController {
 
         model.addAttribute("patient", patient);
         model.addAttribute("doctors", patient.getDoctors());
-        model.addAttribute("appointments", patient.getAppointments());
+        model.addAttribute("appointments", appointmentService.getAppointmentsByPatientId(id));
         model.addAttribute("canEdit", isAdmin || isOwner);
         return "patient/details-patient";
     }
 
     @PostMapping("/{id}/delete")
     public String deletePatient(@PathVariable("id") int id) {
-        Patient patient = patientService.getPatientById(id);
+        Patient patient = patientService.getPatientWithOwner(id);
         if (patient == null)
             return "redirect:/patient";
 
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        boolean isAdmin = auth.getAuthorities().stream()
+        boolean isAdmin = auth != null && auth.getAuthorities().stream()
                 .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
         boolean isOwner = patient.getOwner() != null &&
                 patient.getOwner().getUsername().equals(auth.getName());
@@ -175,12 +190,12 @@ public class PatientController {
 
     @GetMapping("/{id}/edit")
     public String showEditPatientForm(@PathVariable Integer id, Model model) {
-        Patient patient = patientService.getPatientById(id);
+        Patient patient = patientService.getPatientWithOwner(id);
         if (patient == null)
             return "redirect:/patient";
 
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        boolean isAdmin = auth.getAuthorities().stream()
+        boolean isAdmin = auth != null && auth.getAuthorities().stream()
                 .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
         boolean isOwner = patient.getOwner() != null &&
                 patient.getOwner().getUsername().equals(auth.getName());
@@ -226,12 +241,12 @@ public class PatientController {
             return "patient/edit-patient";
         }
 
-        Patient existing = patientService.getPatientById(id);
+        Patient existing = patientService.getPatientWithOwner(id);
         if (existing == null)
             return "redirect:/patient";
 
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        boolean isAdmin = auth.getAuthorities().stream()
+        boolean isAdmin = auth != null && auth.getAuthorities().stream()
                 .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
         boolean isOwner = existing.getOwner() != null &&
                 existing.getOwner().getUsername().equals(auth.getName());
