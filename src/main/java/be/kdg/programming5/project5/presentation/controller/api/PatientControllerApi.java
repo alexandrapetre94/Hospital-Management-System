@@ -1,7 +1,7 @@
 package be.kdg.programming5.project5.presentation.controller.api;
 
 import be.kdg.programming5.project5.domain.Patient;
-import be.kdg.programming5.project5.presentation.dto.PatientCreateDto;
+import be.kdg.programming5.project5.presentation.dto.PatientDto;
 import be.kdg.programming5.project5.presentation.dto.PatientPatchDto;
 import be.kdg.programming5.project5.presentation.mapper.PatientMapper;
 import be.kdg.programming5.project5.service.PatientService;
@@ -27,7 +27,7 @@ public class PatientControllerApi {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<PatientCreateDto> getPatient(@PathVariable int id) {
+    public ResponseEntity<PatientDto> getPatient(@PathVariable int id) {
         Patient patient = patientService.getPatientById(id);
         if (patient == null) {
             return ResponseEntity.notFound().build();
@@ -36,29 +36,29 @@ public class PatientControllerApi {
     }
 
     @GetMapping("/search")
-    public ResponseEntity<List<PatientCreateDto>> search(@RequestParam String name) {
+    public ResponseEntity<List<PatientDto>> search(@RequestParam String name) {
         List<Patient> results = patientService.searchPatientsByLastName(name);
-        List<PatientCreateDto> dtoList = results.stream()
+        List<PatientDto> dtoList = results.stream()
                 .map(patientMapper::toDto)
                 .collect(Collectors.toList());
         return ResponseEntity.ok(dtoList);
     }
 
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<PatientCreateDto> createPatient(
-            @Valid @RequestBody PatientCreateDto createDto) {
+    public ResponseEntity<PatientDto> createPatient(
+            @Valid @RequestBody PatientDto createDto) {
 
         Patient patient = patientMapper.fromCreateDto(createDto);
         patientService.addPatient(patient);
 
         Patient saved = patientService.getPatientById(patient.getId());
-        PatientCreateDto responseBody = patientMapper.toDto(saved);
+        PatientDto responseBody = patientMapper.toDto(saved);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(responseBody);
     }
 
     @PatchMapping(value = "/{id}", consumes = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<PatientCreateDto> patchPatient(
+    public ResponseEntity<PatientDto> patchPatient(
             @PathVariable int id,
             @Valid @RequestBody PatientPatchDto patchDto) {
 
@@ -70,7 +70,7 @@ public class PatientControllerApi {
         patientMapper.updateEntityFromPatchDto(patchDto, existing);
         patientService.updatePatient(existing);
 
-        PatientCreateDto responseBody = patientMapper.toDto(existing);
+        PatientDto responseBody = patientMapper.toDto(existing);
         return ResponseEntity.ok(responseBody);
     }
 

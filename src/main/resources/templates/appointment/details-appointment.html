@@ -8,7 +8,6 @@
   <link rel="stylesheet" th:href="@{/webjars/bootstrap-icons/css/bootstrap-icons.css}" />
   <link rel="stylesheet" href="/css/custom.css">
   <link rel="stylesheet" th:href="@{/css/navbar.css}">
-
 </head>
 
 <body class="bg-light d-flex flex-column min-vh-100">
@@ -28,6 +27,7 @@
         <strong th:text="#{label.date}">Date:</strong>
         <span th:text="${appointment.date}">2025-11-21</span>
       </p>
+
       <p class="card-text">
         <strong>Cost:</strong>
         <span th:text="${appointment.cost}">120.0</span>
@@ -54,7 +54,7 @@
       </p>
 
       <div class="mt-4 d-flex justify-content-between">
-        <a th:href="@{/templates/appointment}"
+        <a th:href="@{/appointment}"
            class="btn btn-secondary"
            th:text="#{label.back}">
           ← Back to appointments

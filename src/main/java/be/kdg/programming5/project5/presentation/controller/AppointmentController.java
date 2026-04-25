@@ -42,14 +42,12 @@ public class AppointmentController {
         if (optAppt.isEmpty()) {
             return "redirect:/appointment";
         }
+
         Appointment appt = optAppt.get();
 
-        Doctor doctor = doctorService.getDoctorById(appt.getDoctorId());
-        Patient patient = patientService.getPatientById(appt.getPatientId());
-
         model.addAttribute("appointment", appt);
-        model.addAttribute("doctor", doctor);
-        model.addAttribute("patient", patient);
+        model.addAttribute("doctor", appt.getDoctor());
+        model.addAttribute("patient", appt.getPatient());
 
         return "appointment/details-appointment";
     }
@@ -62,7 +60,10 @@ public class AppointmentController {
 
     @GetMapping("/add")
     public String showAddAppointmentForm(Model model) {
-        Appointment empty = new Appointment(0, LocalDate.now(), 0.0, 0, 0);
+        Appointment empty = new Appointment();
+        empty.setDate(LocalDate.now());
+        empty.setCost(0.0);
+
         model.addAttribute("appointment", empty);
         model.addAttribute("doctors", doctorService.getAllDoctors());
         model.addAttribute("patients", patientService.getAllPatients());
@@ -70,8 +71,16 @@ public class AppointmentController {
     }
 
     @PostMapping("/add")
-    public String addAppointmentSubmit(@ModelAttribute("appointment") Appointment appointment) {
-        System.out.println("Adding appointment: " + appointment);
+    public String addAppointmentSubmit(@ModelAttribute("appointment") Appointment appointment,
+                                       @RequestParam("doctorId") Integer doctorId,
+                                       @RequestParam("patientId") Integer patientId) {
+
+        Doctor doctor = doctorService.getDoctorById(doctorId);
+        Patient patient = patientService.getPatientById(patientId);
+
+        appointment.setDoctor(doctor);
+        appointment.setPatient(patient);
+
         appointmentService.addAppointment(appointment);
         return "redirect:/appointment";
     }

@@ -25,8 +25,8 @@ public interface PatientRepository extends JpaRepository<Patient, Integer> {
     List<Patient> findPatientsByLastNameLike(@Param("name") String name);
 
     @Query("""
-        SELECT DISTINCT p 
-        FROM Patient p 
+        SELECT DISTINCT p
+        FROM Patient p
         LEFT JOIN FETCH p.familyDoctor
         LEFT JOIN FETCH p.doctors
         ORDER BY p.id
@@ -34,18 +34,47 @@ public interface PatientRepository extends JpaRepository<Patient, Integer> {
     List<Patient> findAllWithRelations();
 
     @Query("""
-    SELECT p 
-    FROM Patient p 
-    LEFT JOIN FETCH p.familyDoctor 
-    WHERE p.id = :id
+        SELECT p
+        FROM Patient p
+        LEFT JOIN FETCH p.familyDoctor
+        WHERE p.id = :id
     """)
     Optional<Patient> findByIdWithRelations(@Param("id") Integer id);
 
     @Query("""
-       SELECT DISTINCT p FROM Patient p
-       LEFT JOIN FETCH p.doctors d
-       LEFT JOIN FETCH p.familyDoctor fd
-       WHERE p.id = :id
-       """)
-    Patient findByIdWithDoctors(@Param("id") int id);
+        SELECT DISTINCT p
+        FROM Patient p
+        LEFT JOIN FETCH p.doctors d
+        LEFT JOIN FETCH p.familyDoctor fd
+        WHERE p.id = :id
+    """)
+    Optional<Patient> findByIdWithDoctors(@Param("id") Integer id);
+
+    @Query("""
+        SELECT p
+        FROM Patient p
+        LEFT JOIN FETCH p.owner
+        WHERE p.id = :id
+    """)
+    Optional<Patient> findByIdWithOwner(@Param("id") Integer id);
+
+    @Query("""
+        SELECT DISTINCT p
+        FROM Patient p
+        LEFT JOIN FETCH p.owner
+        LEFT JOIN FETCH p.familyDoctor
+        LEFT JOIN FETCH p.doctors
+        ORDER BY p.id
+    """)
+    List<Patient> findAllWithRelationsAndOwner();
+
+    @Query("""
+        SELECT DISTINCT p
+        FROM Patient p
+        LEFT JOIN FETCH p.owner
+        LEFT JOIN FETCH p.familyDoctor
+        LEFT JOIN FETCH p.doctors
+        WHERE p.id = :id
+    """)
+    Optional<Patient> findByIdWithRelationsAndOwner(@Param("id") Integer id);
 }

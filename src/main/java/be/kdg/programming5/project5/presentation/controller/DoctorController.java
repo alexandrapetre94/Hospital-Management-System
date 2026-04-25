@@ -30,25 +30,14 @@ public class DoctorController {
 
         File uploadFolder = new File(UPLOAD_DIR);
         if (!uploadFolder.exists()) {
-            boolean created = uploadFolder.mkdirs();
-            //if (created) log.info("Created upload folder at {}", UPLOAD_DIR);
-            //else log.warn("Failed to create upload folder at {}", UPLOAD_DIR);
+            uploadFolder.mkdirs();
         }
     }
 
     @GetMapping
     public String showDoctors(Model model) {
         List<Doctor> doctors = doctorService.getAllDoctors();
-
-        for (Doctor d : doctors) {
-            if (d.getImageUrl() != null && !d.getImageUrl().startsWith("/uploads/")) {
-                d.setImageUrl("/uploads/" + d.getImageUrl());
-            }
-            if (d.getImageUrl() != null) {
-                Path filePath = Paths.get(System.getProperty("user.dir") + d.getImageUrl());
-                if (!Files.exists(filePath)) d.setImageUrl(null);
-            }
-        }
+        doctors.forEach(this::normalizeImageUrl);
 
         model.addAttribute("doctors", doctors);
         return "doctor/doctors";
@@ -86,7 +75,6 @@ public class DoctorController {
         }
 
         doctorService.addDoctor(doctorVM.toDoctor());
-
         return "redirect:/doctor";
     }
 
@@ -95,15 +83,7 @@ public class DoctorController {
         Doctor doctor = doctorService.getDoctorWithRelations(id);
         if (doctor == null) return "redirect:/doctor";
 
-        if (doctor.getImageUrl() != null && !doctor.getImageUrl().startsWith("/uploads/")) {
-            doctor.setImageUrl("/uploads/" + doctor.getImageUrl());
-        }
-        if (doctor.getImageUrl() != null) {
-            Path filePath = Paths.get(System.getProperty("user.dir") + doctor.getImageUrl());
-            if (!Files.exists(filePath)) {
-                doctor.setImageUrl(null);
-            }
-        }
+        normalizeImageUrl(doctor);
 
         model.addAttribute("doctor", doctor);
         model.addAttribute("appointments", doctorService.getAppointmentsForDoctor(id));
@@ -115,5 +95,18 @@ public class DoctorController {
     public String deleteDoctor(@PathVariable("id") int id) {
         doctorService.deleteDoctor(id);
         return "redirect:/doctor";
+    }
+
+    private void normalizeImageUrl(Doctor doctor) {
+        if (doctor.getImageUrl() != null && !doctor.getImageUrl().startsWith("/uploads/")) {
+            doctor.setImageUrl("/uploads/" + doctor.getImageUrl());
+        }
+
+        if (doctor.getImageUrl() != null) {
+            Path filePath = Paths.get(System.getProperty("user.dir") + doctor.getImageUrl());
+            if (!Files.exists(filePath)) {
+                doctor.setImageUrl(null);
+            }
+        }
     }
 }

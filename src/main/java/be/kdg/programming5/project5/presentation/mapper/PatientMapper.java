@@ -1,7 +1,7 @@
 package be.kdg.programming5.project5.presentation.mapper;
 
 import be.kdg.programming5.project5.domain.Patient;
-import be.kdg.programming5.project5.presentation.dto.PatientCreateDto;
+import be.kdg.programming5.project5.presentation.dto.PatientDto;
 import be.kdg.programming5.project5.presentation.dto.PatientPatchDto;
 import org.mapstruct.BeanMapping;
 import org.mapstruct.Mapper;
@@ -15,7 +15,7 @@ public interface PatientMapper {
     @Mapping(target = "id", source = "id")
     @Mapping(target = "imageUrl", source = "imageUrl")
     @Mapping(target = "patientTypeDisplay", source = "patientTypeDisplay")
-    PatientCreateDto toDto(Patient patient);
+    PatientDto toDto(Patient patient);
 
 
     @Mapping(target = "id", ignore = true)
@@ -23,7 +23,7 @@ public interface PatientMapper {
     @Mapping(target = "appointments", ignore = true)
     @Mapping(target = "familyDoctor", ignore = true)
     @Mapping(target = "imageUrl", ignore = true)
-    Patient fromCreateDto(PatientCreateDto dto);
+    Patient fromCreateDto(PatientDto dto);
 
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
     @Mapping(target = "doctors", ignore = true)
