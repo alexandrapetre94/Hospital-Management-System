@@ -1,6 +1,5 @@
 package be.kdg.programming5.project5.domain;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
 import java.util.ArrayList;
@@ -25,12 +24,10 @@ public class Doctor {
     private double rating;
     private boolean available;
 
-    @JsonIgnore
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "patient_id")
     private Patient patient;
 
-    @JsonIgnore
     @OneToMany(fetch = FetchType.LAZY)
     @JoinColumn(name = "doctor_id")
     private List<Appointment> appointments = new ArrayList<>();
@@ -64,6 +61,7 @@ public class Doctor {
     public Integer getId() {
         return id;
     }
+
     public void setId(Integer id) {
         this.id = id;
     }
@@ -71,6 +69,7 @@ public class Doctor {
     public String getName() {
         return name;
     }
+
     public void setName(String name) {
         this.name = name;
     }
@@ -78,6 +77,7 @@ public class Doctor {
     public Specialization getSpecialization() {
         return specialization;
     }
+
     public void setSpecialization(Specialization specialization) {
         this.specialization = specialization;
     }
@@ -85,6 +85,7 @@ public class Doctor {
     public int getExperience() {
         return experience;
     }
+
     public void setExperience(int experience) {
         this.experience = experience;
     }
@@ -92,6 +93,7 @@ public class Doctor {
     public double getRating() {
         return rating;
     }
+
     public void setRating(double rating) {
         this.rating = rating;
     }
@@ -99,16 +101,27 @@ public class Doctor {
     public boolean isAvailable() {
         return available;
     }
+
     public void setAvailable(boolean available) {
         this.available = available;
+    }
+
+    public Patient getPatient() {
+        return patient;
+    }
+
+    public void setPatient(Patient patient) {
+        this.patient = patient;
     }
 
     public List<Appointment> getAppointments() {
         return appointments;
     }
+
     public void setAppointments(List<Appointment> appointments) {
         this.appointments = appointments;
     }
+
     public void addAppointment(Appointment appointment) {
         if (!appointments.contains(appointment)) {
             appointments.add(appointment);
@@ -118,6 +131,7 @@ public class Doctor {
     public String getImageUrl() {
         return imageUrl;
     }
+
     public void setImageUrl(String imageUrl) {
         this.imageUrl = imageUrl;
     }

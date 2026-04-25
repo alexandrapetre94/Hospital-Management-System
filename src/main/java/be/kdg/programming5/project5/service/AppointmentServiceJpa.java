@@ -3,7 +3,6 @@ package be.kdg.programming5.project5.service;
 import be.kdg.programming5.project5.domain.Appointment;
 import be.kdg.programming5.project5.repository.AppointmentRepository;
 import be.kdg.programming5.project5.service.interfaces.AppointmentServiceInterface;
-
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,27 +19,27 @@ public class AppointmentServiceJpa implements AppointmentServiceInterface {
     }
 
     @Override
-    @Transactional
+    @Transactional(readOnly = true)
     public List<Appointment> getAllAppointments() {
-        return repo.findAll();
+        return repo.findAllWithDoctorAndPatient();
     }
 
     @Override
-    @Transactional
+    @Transactional(readOnly = true)
     public Optional<Appointment> getAppointmentById(int id) {
-        return repo.findById(id);
+        return repo.findByIdWithDoctorAndPatient(id);
     }
 
     @Override
-    @Transactional
+    @Transactional(readOnly = true)
     public List<Appointment> getAppointmentsByDoctorId(int doctorId) {
-        return repo.findByDoctorId(doctorId);
+        return repo.findByDoctorIdWithPatient(doctorId);
     }
 
     @Override
-    @Transactional
+    @Transactional(readOnly = true)
     public List<Appointment> getAppointmentsByPatientId(int patientId) {
-        return repo.findByPatientId(patientId);
+        return repo.findByPatientIdWithDoctor(patientId);
     }
 
     @Override

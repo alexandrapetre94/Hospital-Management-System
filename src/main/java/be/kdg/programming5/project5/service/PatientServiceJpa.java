@@ -2,10 +2,10 @@ package be.kdg.programming5.project5.service;
 
 import be.kdg.programming5.project5.domain.BloodType;
 import be.kdg.programming5.project5.domain.Patient;
-import be.kdg.programming5.project5.repository.PatientRepository;
-import be.kdg.programming5.project5.repository.DoctorRepository;
 import be.kdg.programming5.project5.repository.AppointmentRepository;
 import be.kdg.programming5.project5.repository.ConsultationRepository;
+import be.kdg.programming5.project5.repository.DoctorRepository;
+import be.kdg.programming5.project5.repository.PatientRepository;
 import be.kdg.programming5.project5.service.interfaces.PatientServiceInterface;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.stereotype.Service;
@@ -34,7 +34,7 @@ public class PatientServiceJpa implements PatientServiceInterface {
     @Override
     @Transactional(readOnly = true)
     public List<Patient> getAllPatients() {
-        return patientRepository.findAllWithRelations();
+        return patientRepository.findAllWithRelationsAndOwner();
     }
 
     @Override
@@ -58,7 +58,7 @@ public class PatientServiceJpa implements PatientServiceInterface {
     @Override
     @Transactional
     public void addPatient(Patient patient) {
-        patient.setId(null); // force INSERT for new patients
+        patient.setId(null);
         patientRepository.save(patient);
     }
 
@@ -77,11 +77,17 @@ public class PatientServiceJpa implements PatientServiceInterface {
     @Override
     @Transactional(readOnly = true)
     public Patient getPatientWithRelations(Integer id) {
-        Patient patient = patientRepository.findByIdWithRelations(id)
+        Patient patient = patientRepository.findByIdWithRelationsAndOwner(id)
                 .orElseThrow(() -> new EntityNotFoundException("Patient not found with id: " + id));
         patient.getDoctors().size();
         patient.getAppointments().size();
         return patient;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Patient getPatientWithOwner(int id) {
+        return patientRepository.findByIdWithOwner(id).orElse(null);
     }
 
     @Override

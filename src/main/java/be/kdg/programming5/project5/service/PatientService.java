@@ -4,7 +4,6 @@ import be.kdg.programming5.project5.domain.BloodType;
 import be.kdg.programming5.project5.domain.Patient;
 import be.kdg.programming5.project5.service.interfaces.PatientServiceInterface;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
@@ -38,6 +37,10 @@ public class PatientService {
         return delegate.getPatientWithRelations(id);
     }
 
+    public Patient getPatientWithOwner(int id) {
+        return delegate.getPatientWithOwner(id);
+    }
+
     public void deletePatient(int id) {
         delegate.deletePatient(id);
     }
@@ -53,13 +56,10 @@ public class PatientService {
     public List<Patient> getPatientsByLastName(String name) {
         List<Patient> patients = delegate.searchPatientsByLastName(name);
         if (patients.isEmpty()) {
-            throw new RuntimeException(
-                    "No patients found with last name containing '" + name + "'"
-            );
+            throw new RuntimeException("No patients found with last name containing '" + name + "'");
         }
         return patients;
     }
-
 
     public List<Patient> findAll() {
         return getAllPatients();
@@ -81,7 +81,4 @@ public class PatientService {
     public void updatePatient(Patient patient) {
         delegate.updatePatient(patient);
     }
-
-
-
 }

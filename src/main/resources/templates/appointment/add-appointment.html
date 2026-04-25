@@ -7,14 +7,13 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <link rel="stylesheet" href="/css/custom.css">
     <link rel="stylesheet" th:href="@{/css/navbar.css}">
-
 </head>
 <body class="bg-light d-flex flex-column min-vh-100">
 <div th:insert="~{fragment/navbar::navbar}"></div>
 <main class="flex-grow-1 container py-4">
     <h2 class="mb-3" th:text="#{menu.addappointment}">Add Appointment</h2>
-    <form th:action="@{/appointment/add}" th:object="${appointment}" method="post" class="card p-3 shadow-sm">
 
+    <form th:action="@{/appointment/add}" th:object="${appointment}" method="post" class="card p-3 shadow-sm">
         <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
 
         <div class="mb-3">
@@ -28,8 +27,9 @@
         </div>
 
         <div class="mb-3">
-            <label for="doctor" class="form-label" th:text="#{menu.doctor}">Doctor</label>
-            <select id="doctor" class="form-select" th:field="*{doctorId}" required>
+            <label for="doctorId" class="form-label" th:text="#{menu.doctor}">Doctor</label>
+            <select id="doctorId" name="doctorId" class="form-select" required>
+                <option value="" disabled selected>Select a doctor</option>
                 <option th:each="doc : ${doctors}"
                         th:value="${doc.id}"
                         th:text="${doc.name}">
@@ -38,8 +38,9 @@
         </div>
 
         <div class="mb-3">
-            <label for="patient" class="form-label" th:text="#{menu.patient}">Patient</label>
-            <select id="patient" class="form-select" th:field="*{patientId}" required>
+            <label for="patientId" class="form-label" th:text="#{menu.patient}">Patient</label>
+            <select id="patientId" name="patientId" class="form-select" required>
+                <option value="" disabled selected>Select a patient</option>
                 <option th:each="pat : ${patients}"
                         th:value="${pat.id}"
                         th:text="${pat.name}">
@@ -48,7 +49,7 @@
         </div>
 
         <div class="d-flex justify-content-between">
-            <a th:href="@{/templates/appointment}" class="btn btn-secondary" th:text="#{label.cancel}">Cancel</a>
+            <a th:href="@{/appointment}" class="btn btn-secondary" th:text="#{label.cancel}">Cancel</a>
             <button type="submit" class="btn btn-primary" th:text="#{label.save}">Save Appointment</button>
         </div>
     </form>

@@ -1,5 +1,7 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
 </head>
@@ -7,7 +9,8 @@
 <div th:fragment="navbar">
     <nav class="navbar navbar-expand-lg navbar-dark text-bg-dark shadow">
         <div class="container">
-            <a class="navbar-brand" th:href="@{/static}">HospitalMS</a>
+            <a class="navbar-brand" th:href="@{/}">HospitalMS</a>
+
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
                     data-bs-target="#navbarContent" aria-controls="navbarContent"
                     aria-expanded="false" aria-label="Toggle navigation">
@@ -25,14 +28,23 @@
                     <li class="nav-item">
                         <a class="nav-link" th:href="@{/appointment}" th:text="#{menu.appointment}">Appointments</a>
                     </li>
-                    <li class="nav-item">
-                        <a class="nav-link" th:href="@{/appointment/add}" th:text="#{menu.addappointment}">Add Appointment</a>
+
+                    <li class="nav-item" sec:authorize="isAuthenticated()">
+                        <a class="nav-link" th:href="@{/appointment/add}" th:text="#{menu.addappointment}">
+                            Add Appointment
+                        </a>
                     </li>
-                    <li class="nav-item">
-                        <a class="nav-link" th:href="@{/doctor/add}" th:text="#{menu.addDoctor}">Add Doctor</a>
+
+                    <li class="nav-item" sec:authorize="hasRole('ADMIN')">
+                        <a class="nav-link" th:href="@{/doctor/add}" th:text="#{menu.addDoctor}">
+                            Add Doctor
+                        </a>
                     </li>
-                    <li class="nav-item">
-                        <a class="nav-link" th:href="@{/patient/add}" th:text="#{menu.addPatient}">Add Patient</a>
+
+                    <li class="nav-item" sec:authorize="isAuthenticated()">
+                        <a class="nav-link" th:href="@{/patient/add}" th:text="#{menu.addPatient}">
+                            Add Patient
+                        </a>
                     </li>
                 </ul>
 
@@ -41,22 +53,23 @@
                     <a th:href="@{${currentPath}(lang='fr')}" class="btn btn-outline-light btn-sm me-3">FR</a>
 
                     <span class="navbar-text text-light me-2"
-                          th:if="${#authorization.expression('isAuthenticated()')}">
-    <strong th:text="${#authentication.name}">user</strong>
-</span>
+                          sec:authorize="isAuthenticated()">
+                        <strong th:text="${#authentication.name}">user</strong>
+                    </span>
 
-                    <span th:text="#{navbar.loggedout}" class="navbar-text text-light me-2"
-                          th:if="${#authorization.expression('isAnonymous()')}">
-    Logged out
-</span>
+                    <span th:text="#{navbar.loggedout}"
+                          class="navbar-text text-light me-2"
+                          sec:authorize="isAnonymous()">
+                        Logged out
+                    </span>
 
-                    <a th:if="${#authorization.expression('isAnonymous()')}"
+                    <a sec:authorize="isAnonymous()"
                        th:href="@{/login}"
                        class="btn btn-outline-light btn-sm">
                         Login
                     </a>
 
-                    <form th:if="${#authorization.expression('isAuthenticated()')}"
+                    <form sec:authorize="isAuthenticated()"
                           th:action="@{/logout}"
                           method="post"
                           class="d-inline">
@@ -65,9 +78,7 @@
                             Logout
                         </button>
                     </form>
-
                 </div>
-
             </div>
         </div>
     </nav>
