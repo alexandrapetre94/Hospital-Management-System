@@ -385,7 +385,7 @@ The login page is available at [/login](http://localhost:8080/login).
 - Users are persisted in the `users` table in PostgreSQL
 - The navbar shows the logged-in username and a logout button when authenticated
 
-
+---
 # Week 5
 
 ## Users
@@ -442,6 +442,7 @@ Link to patient details: [http://localhost:8080/patient/1](http://localhost:8080
 CSRF protection is enabled for all HTML form submissions. Every POST form includes a hidden `_csrf` token field.
 The REST API endpoints under `/api/**` are excluded from CSRF protection as they are called via JavaScript fetch with a CSRF header.
 
+---
 # Week 6
 
 ## Spring profiles
@@ -480,3 +481,73 @@ SPRING_PROFILES_ACTIVE=test ./gradlew test
 ```
 
 All test classes also use `@ActiveProfiles("test")`, so they use the `test` profile and the `hospital_test` database regardless of the default profile.
+
+---
+# Week 7
+
+Made fixes according to the feedback received.
+
+---
+# Week 8
+
+## Test data and seeding strategy
+
+- The development seeding logic is not used in the `test` profile.
+- Each test creates **only the data it needs** using `@BeforeEach` and repository inserts.
+- Repositories are cleared between tests to avoid side effects between test methods.
+- The `hospital_test` database is used exclusively for test runs (as configured in Week 6).
+
+## Single command test execution
+
+All tests can be executed with a single command:
+
+```bash
+./gradlew test
+```
+
+Because the test classes are annotated with `@ActiveProfiles("test")`, this command automatically uses the `test` profile and the `hospital_test` database (no extra flags needed).
+
+## MVC integration tests
+
+Class containing MVC integration tests:
+
+- `PatientControllerMvcTest`
+
+This class verifies:
+
+- the patient search page with a query parameter
+- the patient details page with a path variable
+- returned view names and model attributes such as `patients`, `patient`, `doctors`, `appointments`, and `canEdit`
+
+## API integration tests
+
+Class containing API integration tests:
+
+- `PatientControllerApiTest`
+
+This class verifies:
+
+- `GET /api/patient/{id}` returns `200 OK` and the expected JSON when the patient exists
+- `GET /api/patient/{id}` returns `404 Not Found` when the patient does not exist
+
+## Role verification tests
+
+Class containing role verification tests:
+
+- `PatientControllerSecurityTest`
+
+This class verifies the authorization requirement that only the owner of a patient record and the administrator may update or delete that record.
+
+Tested scenarios include:
+
+- owner can delete own patient
+- admin can delete any patient
+- another user cannot delete someone else’s patient
+- owner can open the edit form
+- admin can open the edit form
+- another user cannot open the edit form
+
+These tests use MockMvc together with Spring Security request post-processors:
+
+- authenticated users such as owner, other user, and admin
+- CSRF tokens for protected POST requests
