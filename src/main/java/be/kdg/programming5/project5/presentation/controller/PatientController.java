@@ -11,7 +11,8 @@ import be.kdg.programming5.project5.service.interfaces.AppointmentServiceInterfa
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -105,7 +106,8 @@ public class PatientController {
             @Valid @ModelAttribute("patientVM") PatientViewModel patientVM,
             @RequestParam(value = "familyDoctorId", required = false) Integer familyDoctorId,
             BindingResult bindingResult,
-            Model model
+            Model model,
+            @AuthenticationPrincipal UserDetails principal
     ) throws IOException {
 
         if (bindingResult.hasErrors()) {
@@ -126,9 +128,8 @@ public class PatientController {
 
         Patient patient = patientVM.toPatient();
 
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth != null && auth.isAuthenticated() && !"anonymousUser".equals(auth.getPrincipal())) {
-            userAccountRepository.findByUsername(auth.getName()).ifPresent(patient::setOwner);
+        if (principal != null) {
+            userAccountRepository.findByUsername(principal.getUsername()).ifPresent(patient::setOwner);
         }
 
         Doctor familyDoctor = null;
@@ -151,15 +152,14 @@ public class PatientController {
     }
 
     @GetMapping("/{id}")
-    public String showPatientDetails(@PathVariable Integer id, Model model) {
+    public String showPatientDetails(@PathVariable Integer id, Model model, Authentication authentication) {
         Patient patient = patientService.getPatientWithRelations(id);
         preparePatientImage(patient);
 
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        boolean isAdmin = auth != null && auth.getAuthorities().stream()
+        boolean isAdmin = authentication != null && authentication.getAuthorities().stream()
                 .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
-        boolean isOwner = patient.getOwner() != null && auth != null &&
-                patient.getOwner().getUsername().equals(auth.getName());
+        boolean isOwner = patient.getOwner() != null && authentication != null &&
+                patient.getOwner().getUsername().equals(authentication.getName());
 
         model.addAttribute("patient", patient);
         model.addAttribute("doctors", patient.getDoctors());
@@ -169,16 +169,17 @@ public class PatientController {
     }
 
     @PostMapping("/{id}/delete")
-    public String deletePatient(@PathVariable("id") int id) {
+    public String deletePatient(@PathVariable("id") int id,
+                                @AuthenticationPrincipal UserDetails principal) {
         Patient patient = patientService.getPatientWithOwner(id);
         if (patient == null)
             return "redirect:/patient";
 
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        boolean isAdmin = auth != null && auth.getAuthorities().stream()
+        boolean isAdmin = principal != null && principal.getAuthorities().stream()
                 .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
-        boolean isOwner = patient.getOwner() != null &&
-                patient.getOwner().getUsername().equals(auth.getName());
+        boolean isOwner = principal != null &&
+                patient.getOwner() != null &&
+                patient.getOwner().getUsername().equals(principal.getUsername());
 
         if (!isAdmin && !isOwner) {
             return "redirect:/patient?error=forbidden";
@@ -189,16 +190,18 @@ public class PatientController {
     }
 
     @GetMapping("/{id}/edit")
-    public String showEditPatientForm(@PathVariable Integer id, Model model) {
+    public String showEditPatientForm(@PathVariable Integer id,
+                                      Model model,
+                                      @AuthenticationPrincipal UserDetails principal) {
         Patient patient = patientService.getPatientWithOwner(id);
         if (patient == null)
             return "redirect:/patient";
 
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        boolean isAdmin = auth != null && auth.getAuthorities().stream()
+        boolean isAdmin = principal != null && principal.getAuthorities().stream()
                 .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
-        boolean isOwner = patient.getOwner() != null &&
-                patient.getOwner().getUsername().equals(auth.getName());
+        boolean isOwner = principal != null &&
+                patient.getOwner() != null &&
+                patient.getOwner().getUsername().equals(principal.getUsername());
 
         if (!isAdmin && !isOwner) {
             return "redirect:/patient?error=forbidden";
@@ -231,7 +234,8 @@ public class PatientController {
             @Valid @ModelAttribute("patientVM") PatientEditViewModel patientVM,
             @RequestParam(value = "familyDoctorId", required = false) Integer familyDoctorId,
             BindingResult bindingResult,
-            Model model
+            Model model,
+            @AuthenticationPrincipal UserDetails principal
     ) throws IOException {
 
         if (bindingResult.hasErrors()) {
@@ -245,11 +249,11 @@ public class PatientController {
         if (existing == null)
             return "redirect:/patient";
 
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        boolean isAdmin = auth != null && auth.getAuthorities().stream()
+        boolean isAdmin = principal != null && principal.getAuthorities().stream()
                 .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
-        boolean isOwner = existing.getOwner() != null &&
-                existing.getOwner().getUsername().equals(auth.getName());
+        boolean isOwner = principal != null &&
+                existing.getOwner() != null &&
+                existing.getOwner().getUsername().equals(principal.getUsername());
 
         if (!isAdmin && !isOwner) {
             return "redirect:/patient?error=forbidden";
