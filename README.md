@@ -551,3 +551,29 @@ These tests use MockMvc together with Spring Security request post-processors:
 
 - authenticated users such as owner, other user, and admin
 - CSRF tokens for protected POST requests
+
+---
+# Week 9
+
+## Build, run, and test
+
+Run the application:
+```bash
+./gradlew bootRun --args='--spring.profiles.active=dev'
+```
+
+Run all tests:
+```bash
+./gradlew test
+```
+
+The test classes use the `test` Spring profile via `@ActiveProfiles("test")`.
+
+### Test classes
+
+Mocking tests:
+- `PatientServiceUnitTest`
+
+'verify' tests:
+- `PatientServiceUnitTest`
+- `PatientControllerUnitTest`
