@@ -577,3 +577,10 @@ Mocking tests:
 'verify' tests:
 - `PatientServiceUnitTest`
 - `PatientControllerUnitTest`
+
+---
+# Week 9
+
+## Test report
+
+A recent successful pipeline test report can be found on GitLab here: [GitLab test report](https://gitlab.com/kdg-ti/programming-5/projects-25-26/acs202/alexandra.petre/spring-backend/-/pipelines/2499100400/test_report).
