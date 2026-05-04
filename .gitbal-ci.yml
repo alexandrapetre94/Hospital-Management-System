@@ -1,0 +1,32 @@
+image: eclipse-temurin:21-jdk
+
+stages:
+  - build
+  - test
+
+cache:
+  key: "$CI_COMMIT_REF_NAME"
+  paths:
+    - build
+    - .gradle
+
+build:
+  stage: build
+  script:
+    - ./gradlew build -x test
+
+test:
+  stage: test
+  services:
+    - postgres:16.1-alpine
+  variables:
+    POSTGRES_DB: 'hospital_test'
+    POSTGRES_USER: 'postgres'
+    POSTGRES_PASSWORD: 'postgres'
+    CI_DB_HOST_PORT: 'postgres:5432'
+  script:
+    - ./gradlew test
+  artifacts:
+    when: always
+    reports:
+      junit: build/test-results/test/**/TEST-*.xml
