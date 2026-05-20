@@ -18,31 +18,40 @@ public class SecurityConfig {
                         .ignoringRequestMatchers("/api/**")
                 )
                 .authorizeHttpRequests(auth -> auth
+                        // Public landing page + static
                         .requestMatchers("/", "/home", "/css/**", "/js/**", "/images/**", "/webjars/**").permitAll()
+                        // Auth pages
                         .requestMatchers("/login", "/logout").permitAll()
+
+                        // Public read-only access for hospital data (as you already had)
                         .requestMatchers(HttpMethod.GET, "/patient", "/patient/ordered", "/patient/search").permitAll()
                         .requestMatchers(HttpMethod.GET, "/patient/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/doctor/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/appointment/**").permitAll()
+
+                        // Protected write operations
                         .requestMatchers("/doctor/add", "/doctor/*/edit").hasRole("ADMIN")
                         .requestMatchers("/appointment/add").authenticated()
                         .requestMatchers("/patient/add").authenticated()
                         .requestMatchers("/patient/*/edit", "/patient/*/delete").authenticated()
+
+                        // API
                         .requestMatchers(HttpMethod.GET, "/api/patient/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/patient/**").authenticated()
                         .requestMatchers(HttpMethod.PATCH, "/api/patient/**").authenticated()
                         .requestMatchers(HttpMethod.DELETE, "/api/patient/**").authenticated()
+
                         .anyRequest().permitAll()
                 )
                 .formLogin(login -> login
                         .loginPage("/login")
                         .loginProcessingUrl("/login")
-                        .defaultSuccessUrl("/patient", true)
+                        .defaultSuccessUrl("/patient", true) // after successful login, go to patient list
                         .permitAll()
                 )
                 .logout(logout -> logout
                         .logoutUrl("/logout")
-                        .logoutSuccessUrl("/patient")
+                        .logoutSuccessUrl("/") // after logout, go back to landing page instead of /patient
                         .permitAll()
                 );
 
