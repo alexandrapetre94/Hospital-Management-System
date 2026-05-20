@@ -584,3 +584,55 @@ Mocking tests:
 ## Test report
 
 A recent successful pipeline test report can be found on GitLab here: [GitLab test report](https://gitlab.com/kdg-ti/programming-5/projects-25-26/acs202/alexandra.petre/spring-backend/-/pipelines/2499100400/test_report).
+
+---
+# Week 10
+
+## What was added
+
+The Spring Boot backend was updated so that a separate frontend client application can communicate with it.
+
+### Patient search endpoint
+
+A REST endpoint was used to search patients by name:
+
+```http
+GET /api/patient/search?name=Green
+```
+
+This endpoint returns matching patients as JSON.
+
+### Patient create endpoint
+
+A REST endpoint was used to create a new patient:
+
+```http
+POST /api/patient
+```
+
+The request body is JSON and contains patient data such as:
+- name
+- age
+- bloodType
+- insured
+- insuranceNumber
+- imageUrl
+
+### Security configuration changes
+
+The backend security was updated for the separate Client project:
+- `GET /api/patient/**` is public
+- `POST /api/patient` is public for Client project testing
+- `PATCH` and `DELETE` remain protected
+
+### CSRF configuration changes
+
+CSRF protection was disabled for the patient creation endpoint used by the separate Client project.
+
+### CORS configuration
+
+CORS was enabled so that only the Client frontend can access the backend:
+
+```text
+http://localhost:9000
+```

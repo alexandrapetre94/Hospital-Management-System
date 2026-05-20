@@ -15,8 +15,8 @@ public class SecurityConfig {
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
                 .csrf(csrf -> csrf
-                        .ignoringRequestMatchers("/api/**")
-                )
+                        .ignoringRequestMatchers("/api/patient")
+                ) // CSRF disabled only for the separate Client project
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/", "/home", "/css/**", "/js/**", "/images/**", "/webjars/**").permitAll()
                         .requestMatchers("/login", "/logout").permitAll()
@@ -29,7 +29,7 @@ public class SecurityConfig {
                         .requestMatchers("/patient/add").authenticated()
                         .requestMatchers("/patient/*/edit", "/patient/*/delete").authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/patient/**").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/patient/**").authenticated()
+                        .requestMatchers(HttpMethod.POST, "/api/patient").permitAll()
                         .requestMatchers(HttpMethod.PATCH, "/api/patient/**").authenticated()
                         .requestMatchers(HttpMethod.DELETE, "/api/patient/**").authenticated()
                         .anyRequest().permitAll()
@@ -42,7 +42,7 @@ public class SecurityConfig {
                 )
                 .logout(logout -> logout
                         .logoutUrl("/logout")
-                        .logoutSuccessUrl("/patient")
+                        .logoutSuccessUrl("/")
                         .permitAll()
                 );
 
