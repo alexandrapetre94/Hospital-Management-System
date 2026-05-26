@@ -20,12 +20,13 @@
 <main class="flex-grow-1 d-flex justify-content-center align-items-start py-5">
     <div class="card shadow patient-card text-center">
 
-        <img th:if="${patient.imageUrl != null}"
-             th:src="@{${patient.imageUrl}}"
+        <img th:if="${patient.imageUrl != null and !#strings.isEmpty(patient.imageUrl)}"
+             th:src="${patient.imageUrl}"
              class="mx-auto patient-img"
-             alt="Patient Photo">
+             alt="Patient Photo"
+             onerror="this.onerror=null;this.src='/images/default.png';">
 
-        <img th:if="${patient.imageUrl == null}"
+        <img th:if="${patient.imageUrl == null or #strings.isEmpty(patient.imageUrl)}"
              th:src="@{/images/default.png}"
              class="mx-auto patient-img"
              alt="No Photo">

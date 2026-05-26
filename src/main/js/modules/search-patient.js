@@ -11,17 +11,15 @@ export function initSearchPatient() {
         return;
     }
 
+    const DEFAULT_IMAGE = "/images/default.png";
+
     const renderNoPatients = () => {
         patientList.innerHTML = "<p class='text-center text-danger'>No patients found.</p>";
         totalPatients.textContent = "";
     };
 
     const createPatientCard = (patient) => {
-        const imageUrl = patient.imageUrl
-            ? patient.imageUrl.startsWith("/uploads/")
-                ? patient.imageUrl
-                : `/uploads/${patient.imageUrl}`
-            : "/images/default.png";
+        const imageUrl = patient.imageUrl?.trim() || DEFAULT_IMAGE;
 
         const deleteButton = isAdmin
             ? `
@@ -37,7 +35,10 @@ export function initSearchPatient() {
         return `
             <div class="col-12 col-md-4">
                 <div class="card h-100 shadow-sm">
-                    <img src="${imageUrl}" class="card-img-top" alt="Patient Photo">
+                    <img src="${imageUrl}"
+                         class="card-img-top patient-img"
+                         alt="Patient Photo"
+                         onerror="this.onerror=null;this.src='${DEFAULT_IMAGE}';">
                     <div class="card-body text-center">
                         <h5 class="card-title">${patient.name}</h5>
                         <p class="card-text text-dark-emphasis">Age: ${patient.age}</p>

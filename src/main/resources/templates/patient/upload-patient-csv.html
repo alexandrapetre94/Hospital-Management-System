@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Upload Patients CSV</title>
+
+    <link rel="stylesheet" th:href="@{/css/bundle-site.css}">
+    <script th:src="@{/js/bundle-site.js}" defer></script>
+</head>
+
+<body class="bg-light">
+
+<div th:insert="~{fragment/navbar::navbar}"></div>
+
+<div class="container mt-5">
+    <h1 class="text-center fs-4 text-dark-emphasis mb-4">Upload Patients CSV</h1>
+
+    <div class="row justify-content-center mb-4">
+        <div class="col-12 col-md-8 col-lg-6">
+
+            <div th:if="${message}"
+                 class="alert alert-dark text-center"
+                 role="alert"
+                 th:text="${message}">
+            </div>
+
+            <div th:if="${inProgress}"
+                 class="alert alert-secondary text-center"
+                 role="alert">
+                Processing has started. You can leave this page while the import continues in the background.
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <form th:action="@{/patient/upload}" method="post" enctype="multipart/form-data">
+                        <div class="mb-3">
+                            <label for="patientsCsv" class="form-label">Select a CSV file</label>
+                            <input type="file"
+                                   id="patientsCsv"
+                                   name="patientsCsv"
+                                   class="form-control"
+                                   accept=".csv"
+                                   required>
+                        </div>
+
+                        <div class="mb-3 text-dark-emphasis">
+                            Expected columns:
+                            <code>name,age,insured,insuranceNumber,imageUrl</code>
+                        </div>
+
+                        <button type="submit" class="btn btn-dark w-100">
+                            Upload CSV
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="text-center mt-3">
+                <a th:href="@{/patient}" class="btn btn-outline-secondary">
+                    Back to Patients
+                </a>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<div th:insert="~{fragment/footer::footer}"></div>
+
+</body>
+</html>
