@@ -5,6 +5,9 @@ export function attachDeleteListeners() {
         return;
     }
 
+    const csrfToken = document.querySelector('meta[name="_csrf"]')?.content;
+    const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.content;
+
     deleteButtons.forEach((btn) => {
         btn.addEventListener("click", async (event) => {
             event.preventDefault();
@@ -22,15 +25,22 @@ export function attachDeleteListeners() {
             }
 
             try {
+                const headers = {
+                    Accept: "application/json"
+                };
+
+                if (csrfToken && csrfHeader) {
+                    headers[csrfHeader] = csrfToken;
+                }
+
                 const response = await fetch(`/api/patient/${id}`, {
                     method: "DELETE",
-                    headers: {
-                        Accept: "application/json"
-                    }
+                    headers
                 });
 
                 if (!response.ok) {
                     console.error("Delete failed:", response.status);
+                    alert("Delete failed.");
                     return;
                 }
 
@@ -40,6 +50,7 @@ export function attachDeleteListeners() {
                 }
             } catch (error) {
                 console.error("Delete error:", error);
+                alert("Something went wrong while deleting.");
             }
         });
     });
