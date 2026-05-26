@@ -1,0 +1,41 @@
+{
+  "name": "project",
+  "version": "0.1.0",
+  "description": "Embedded frontend Programming 5",
+  "homepage": "https://gitlab.com/kdg-ti/programming-5/projects-25-26/acs202/alexandra.petre/spring-backend#readme",
+  "bugs": {
+    "url": "https://gitlab.com/kdg-ti/programming-5/projects-25-26/acs202/alexandra.petre/spring-backend/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://gitlab.com/kdg-ti/programming-5/projects-25-26/acs202/alexandra.petre/spring-backend.git"
+  },
+  "license": "MIT",
+  "author": "Alexandra Petre",
+  "type": "module",
+  "dependencies": {
+    "@popperjs/core": "^2.11.8",
+    "animejs": "^4.4.1",
+    "bootstrap": "^5.3.8",
+    "bootstrap-icons": "^1.13.1"
+  },
+  "devDependencies": {
+    "@eslint/css": "^0.14.1",
+    "@eslint/js": "^9.39.4",
+    "@eslint/json": "^0.14.0",
+    "css-loader": "^7.1.4",
+    "dprint": "^0.54.0",
+    "eslint": "^9.39.4",
+    "globals": "^17.6.0",
+    "mini-css-extract-plugin": "^2.10.2",
+    "sass": "1.78.0",
+    "sass-loader": "^16.0.8",
+    "webpack": "^5.106.2",
+    "webpack-cli": "^7.0.2"
+  },
+  "scripts": {
+    "build": "webpack",
+    "format": "dprint check",
+    "lint": "eslint"
+  }
+}

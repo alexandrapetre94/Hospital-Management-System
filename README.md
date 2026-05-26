@@ -636,3 +636,67 @@ CORS was enabled so that only the Client frontend can access the backend:
 ```text
 http://localhost:9000
 ```
+---
+
+# Week 11
+
+The application now uses an integrated frontend build pipeline inside the Spring Boot project. Shared styling, Bootstrap JavaScript, page-specific scripts, and Sass-based customization are bundled and loaded through Thymeleaf templates, replacing the previous static CSS and JS setup.
+
+## What was added
+
+- A frontend structure:
+  - `src/main/js`
+  - `src/main/scss`
+- A shared `site.js` entry file that imports the global stylesheet and Bootstrap JavaScript.
+- A shared `site.scss` stylesheet for Bootstrap theming and common styling.
+- Page-specific JavaScript and SCSS bundles generated through Webpack.
+
+### Frontend build setup
+
+The project uses npm dependencies together with Gradle integration for frontend bundling.
+
+Main dependencies and tools:
+- `webpack`
+- `webpack-cli`
+- `sass`
+- `sass-loader`
+- `css-loader`
+- `mini-css-extract-plugin`
+- `bootstrap`
+- `@popperjs/core`
+- `bootstrap-icons` 
+
+### Styling structure
+
+The SCSS was split into shared and page-specific files:
+- `site.scss` for shared styling and Bootstrap imports
+- `variables.scss` for custom theme variables
+- `custom.scss` and `navbar.scss` for reusable components
+- separate SCSS files such as `home.scss` and `error.scss` for page-specific styling
+
+Bootstrap customization is loaded through Sass before importing Bootstrap itself.
+
+### Thymeleaf integration
+
+Thymeleaf templates were updated to load generated bundle files instead of raw frontend source files.
+
+Examples:
+- `/js/bundle-site.js`
+- `/css/bundle-site.css`
+- page-specific bundles such as `/js/bundle-patient-details.js`
+
+### Build commands
+
+Frontend dependencies are installed with:
+
+```bash
+./gradlew npmInstall
+```
+
+Frontend bundles are generated with:
+
+```bash
+./gradlew npm_run_build
+```
+
+Webpack must be rebuilt whenever JavaScript or SCSS files are changed.
