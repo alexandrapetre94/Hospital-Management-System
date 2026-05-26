@@ -5,6 +5,9 @@
     <meta charset="UTF-8">
     <title th:text="#{title}">Hospital Management System</title>
 
+    <meta th:if="${_csrf != null}" name="_csrf" th:content="${_csrf.token}">
+    <meta th:if="${_csrf != null}" name="_csrf_header" th:content="${_csrf.headerName}">
+
     <link rel="stylesheet" th:href="@{/css/bundle-site.css}">
     <script th:src="@{/js/bundle-site.js}" defer></script>
     <script th:src="@{/js/bundle-patients.js}" defer></script>
@@ -55,12 +58,16 @@
         <div class="col-12 col-md-4" th:each="patient : ${patients}">
             <div class="card h-100 shadow-sm">
 
-                <img th:if="${patient.imageUrl != null}"
-                     th:src="@{${patient.imageUrl}}"
-                     class="card-img-top" alt="Patient Photo">
-                <img th:if="${patient.imageUrl == null}"
+                <img th:if="${patient.imageUrl != null and !#strings.isEmpty(patient.imageUrl)}"
+                     th:src="${patient.imageUrl}"
+                     class="card-img-top"
+                     alt="Patient Photo"
+                     onerror="this.onerror=null;this.src='/images/default.png';">
+
+                <img th:if="${patient.imageUrl == null or #strings.isEmpty(patient.imageUrl)}"
                      th:src="@{/images/default.png}"
-                     class="card-img-top" alt="No Photo">
+                     class="card-img-top"
+                     alt="No Photo">
 
                 <div class="card-body text-center">
                     <h5 class="card-title" th:text="${patient.name}"></h5>

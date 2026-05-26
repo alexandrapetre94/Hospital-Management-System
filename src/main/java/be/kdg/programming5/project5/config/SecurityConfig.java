@@ -16,7 +16,7 @@ public class SecurityConfig {
         http
                 .csrf(csrf -> csrf
                         .ignoringRequestMatchers("/api/patient")
-                ) // CSRF disabled only for the separate Client project
+                )
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/", "/home", "/css/**", "/js/**", "/images/**", "/webjars/**").permitAll()
                         .requestMatchers("/login", "/logout").permitAll()
@@ -24,6 +24,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/patient/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/doctor/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/appointment/**").permitAll()
+                        .requestMatchers("/patient/upload").hasRole("ADMIN")
                         .requestMatchers("/doctor/add", "/doctor/*/edit").hasRole("ADMIN")
                         .requestMatchers("/appointment/add").authenticated()
                         .requestMatchers("/patient/add").authenticated()

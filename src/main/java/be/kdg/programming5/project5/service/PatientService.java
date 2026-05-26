@@ -3,6 +3,8 @@ package be.kdg.programming5.project5.service;
 import be.kdg.programming5.project5.domain.BloodType;
 import be.kdg.programming5.project5.domain.Patient;
 import be.kdg.programming5.project5.service.interfaces.PatientServiceInterface;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -17,6 +19,7 @@ public class PatientService {
         this.delegate = delegate;
     }
 
+    @CacheEvict(value = "patientSearch", allEntries = true)
     public void addPatient(Patient patient) {
         delegate.addPatient(patient);
     }
@@ -41,6 +44,7 @@ public class PatientService {
         return delegate.getPatientWithOwner(id);
     }
 
+    @CacheEvict(value = "patientSearch", allEntries = true)
     public void deletePatient(int id) {
         delegate.deletePatient(id);
     }
@@ -49,10 +53,12 @@ public class PatientService {
         return delegate.getAllPatientsOrdered();
     }
 
+    @Cacheable("patientSearch")
     public List<Patient> searchPatientsByLastName(String name) {
         return delegate.searchPatientsByLastName(name);
     }
 
+    @Cacheable("patientSearch")
     public List<Patient> getPatientsByLastName(String name) {
         List<Patient> patients = delegate.searchPatientsByLastName(name);
         if (patients.isEmpty()) {
@@ -74,10 +80,12 @@ public class PatientService {
         return delegate.getPatientById(id.intValue()) != null;
     }
 
+    @CacheEvict(value = "patientSearch", allEntries = true)
     public void deleteById(Long id) {
         delegate.deletePatient(id.intValue());
     }
 
+    @CacheEvict(value = "patientSearch", allEntries = true)
     public void updatePatient(Patient patient) {
         delegate.updatePatient(patient);
     }
