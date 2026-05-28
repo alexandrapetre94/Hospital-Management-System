@@ -131,7 +131,7 @@ public class PatientController {
 
             Path targetPath = Paths.get(UPLOAD_DIR, safeFilename);
             Files.copy(patientVM.getImageFile().getInputStream(), targetPath);
-            patientVM.setImageUrl("uploads/" + safeFilename);
+            patientVM.setImageUrl("/uploads/" + safeFilename);
         }
 
         Patient patient = patientVM.toPatient();
@@ -288,7 +288,7 @@ public class PatientController {
 
             Path targetPath = Paths.get(UPLOAD_DIR, safeFilename);
             Files.copy(patientVM.getImageFile().getInputStream(), targetPath);
-            existing.setImageUrl("uploads/" + safeFilename);
+            existing.setImageUrl("/uploads/" + safeFilename);
         }
 
         patientService.updatePatient(existing);
@@ -310,11 +310,20 @@ public class PatientController {
             return;
         }
 
-        if (!imageUrl.startsWith("uploads/")) {
-            imageUrl = "uploads/" + imageUrl;
+        if (imageUrl.startsWith("/images/")) {
+            patient.setImageUrl(imageUrl);
+            return;
         }
 
-        Path filePath = Paths.get(System.getProperty("user.dir"), imageUrl);
+        if (!imageUrl.startsWith("/uploads/")) {
+            if (imageUrl.startsWith("uploads/")) {
+                imageUrl = "/" + imageUrl;
+            } else {
+                imageUrl = "/uploads/" + imageUrl;
+            }
+        }
+
+        Path filePath = Paths.get(System.getProperty("user.dir") + imageUrl);
         if (Files.exists(filePath)) {
             patient.setImageUrl(imageUrl);
         } else {
