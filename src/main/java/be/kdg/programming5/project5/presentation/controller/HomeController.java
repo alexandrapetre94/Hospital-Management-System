@@ -8,7 +8,6 @@ public class HomeController {
 
     @GetMapping("/")
     public String showLanding() {
-        // this should match src/main/resources/templates/landing.html
         return "landing";
     }
 }

@@ -700,3 +700,22 @@ Frontend bundles are generated with:
 ```
 
 Webpack must be rebuilt whenever JavaScript or SCSS files are changed.
+
+### CSV patient image fix
+
+When importing patients from CSV, photo URLs were being saved correctly, but the app still showed the default image. The problem was in `PatientController.preparePatientImage()`: it treated every non-`uploads/` image path as a local file, prepended `uploads/`, and then checked whether that file existed.
+
+That broke external URLs from the CSV, because a valid URL like `https://exampleimage/png` became `uploads/https://exampleimage/png`, which does not exist on disk. As a result, `imageUrl` was set to `null`, and the fallback image was displayed.
+
+### Fix
+
+`preparePatientImage()` was updated so that:
+
+- external URLs starting with `http://`, `https://`, or `//` are kept as-is
+- only local image paths are converted to `uploads/...`
+- the filesystem existence check is only done for local uploaded files
+
+This allows both types of patient photos to work correctly:
+
+- manually uploaded images stored in `uploads/...`
+- CSV-imported patients with external image URLs

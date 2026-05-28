@@ -19,7 +19,6 @@ public class WebConfig implements WebMvcConfigurer {
                 .addResourceLocations("file:" + UPLOAD_DIR + "/");
     }
 
-    // Client
     @Override
     public void addCorsMappings(CorsRegistry registry) {
         registry.addMapping("/api/**")

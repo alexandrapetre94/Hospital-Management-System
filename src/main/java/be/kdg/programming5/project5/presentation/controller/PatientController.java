@@ -1,6 +1,9 @@
 package be.kdg.programming5.project5.presentation.controller;
 
-import be.kdg.programming5.project5.domain.*;
+import be.kdg.programming5.project5.domain.BloodType;
+import be.kdg.programming5.project5.domain.Consultation;
+import be.kdg.programming5.project5.domain.Doctor;
+import be.kdg.programming5.project5.domain.Patient;
 import be.kdg.programming5.project5.presentation.viewmodel.PatientEditViewModel;
 import be.kdg.programming5.project5.presentation.viewmodel.PatientViewModel;
 import be.kdg.programming5.project5.repository.UserAccountRepository;
@@ -16,7 +19,12 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import java.io.File;
 import java.io.IOException;
@@ -63,9 +71,9 @@ public class PatientController {
         patients.forEach(this::preparePatientImage);
 
         String currentUsername = authentication != null ? authentication.getName() : null;
-
         model.addAttribute("patients", patients);
         model.addAttribute("currentUsername", currentUsername);
+
         return "patient/patients";
     }
 
@@ -75,9 +83,9 @@ public class PatientController {
         patients.forEach(this::preparePatientImage);
 
         String currentUsername = authentication != null ? authentication.getName() : null;
-
         model.addAttribute("patients", patients);
         model.addAttribute("currentUsername", currentUsername);
+
         return "patient/patients";
     }
 
@@ -87,9 +95,9 @@ public class PatientController {
         patients.forEach(this::preparePatientImage);
 
         String currentUsername = authentication != null ? authentication.getName() : null;
-
         model.addAttribute("patients", patients);
         model.addAttribute("currentUsername", currentUsername);
+
         return "patient/patients";
     }
 
@@ -102,14 +110,11 @@ public class PatientController {
     }
 
     @PostMapping("/add")
-    public String addPatientSubmit(
-            @Valid @ModelAttribute("patientVM") PatientViewModel patientVM,
-            @RequestParam(value = "familyDoctorId", required = false) Integer familyDoctorId,
-            BindingResult bindingResult,
-            Model model,
-            @AuthenticationPrincipal UserDetails principal
-    ) throws IOException {
-
+    public String addPatientSubmit(@Valid @ModelAttribute("patientVM") PatientViewModel patientVM,
+                                   @RequestParam(value = "familyDoctorId", required = false) Integer familyDoctorId,
+                                   BindingResult bindingResult,
+                                   Model model,
+                                   @AuthenticationPrincipal UserDetails principal) throws IOException {
         if (bindingResult.hasErrors()) {
             model.addAttribute("bloodTypes", BloodType.values());
             model.addAttribute("doctors", allDoctors);
@@ -118,18 +123,22 @@ public class PatientController {
 
         if (patientVM.getImageFile() != null && !patientVM.getImageFile().isEmpty()) {
             String originalFilename = Path.of(patientVM.getImageFile().getOriginalFilename())
-                    .getFileName().toString();
+                    .getFileName()
+                    .toString();
+
             String safeFilename = System.currentTimeMillis() + "_" +
-                    originalFilename.replaceAll("[^a-zA-Z0-9\\.\\-]", "_");
+                    originalFilename.replaceAll("[^a-zA-Z0-9.-]", "_");
+
             Path targetPath = Paths.get(UPLOAD_DIR, safeFilename);
             Files.copy(patientVM.getImageFile().getInputStream(), targetPath);
-            patientVM.setImageUrl("/uploads/" + safeFilename);
+            patientVM.setImageUrl("uploads/" + safeFilename);
         }
 
         Patient patient = patientVM.toPatient();
 
         if (principal != null) {
-            userAccountRepository.findByUsername(principal.getUsername()).ifPresent(patient::setOwner);
+            userAccountRepository.findByUsername(principal.getUsername())
+                    .ifPresent(patient::setOwner);
         }
 
         Doctor familyDoctor = null;
@@ -156,15 +165,19 @@ public class PatientController {
         Patient patient = patientService.getPatientWithRelations(id);
         preparePatientImage(patient);
 
-        boolean isAdmin = authentication != null && authentication.getAuthorities().stream()
-                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
-        boolean isOwner = patient.getOwner() != null && authentication != null &&
+        boolean isAdmin = authentication != null &&
+                authentication.getAuthorities().stream()
+                        .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+
+        boolean isOwner = patient.getOwner() != null &&
+                authentication != null &&
                 patient.getOwner().getUsername().equals(authentication.getName());
 
         model.addAttribute("patient", patient);
         model.addAttribute("doctors", patient.getDoctors());
         model.addAttribute("appointments", appointmentService.getAppointmentsByPatientId(id));
         model.addAttribute("canEdit", isAdmin || isOwner);
+
         return "patient/details-patient";
     }
 
@@ -172,18 +185,17 @@ public class PatientController {
     public String deletePatient(@PathVariable("id") int id,
                                 @AuthenticationPrincipal UserDetails principal) {
         Patient patient = patientService.getPatientWithOwner(id);
-        if (patient == null)
-            return "redirect:/patient";
+        if (patient == null) return "redirect:/patient";
 
-        boolean isAdmin = principal != null && principal.getAuthorities().stream()
-                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+        boolean isAdmin = principal != null &&
+                principal.getAuthorities().stream()
+                        .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+
         boolean isOwner = principal != null &&
                 patient.getOwner() != null &&
                 patient.getOwner().getUsername().equals(principal.getUsername());
 
-        if (!isAdmin && !isOwner) {
-            return "redirect:/patient?error=forbidden";
-        }
+        if (!isAdmin && !isOwner) return "redirect:/patient?error=forbidden";
 
         patientService.deletePatient(id);
         return "redirect:/patient";
@@ -194,18 +206,17 @@ public class PatientController {
                                       Model model,
                                       @AuthenticationPrincipal UserDetails principal) {
         Patient patient = patientService.getPatientWithOwner(id);
-        if (patient == null)
-            return "redirect:/patient";
+        if (patient == null) return "redirect:/patient";
 
-        boolean isAdmin = principal != null && principal.getAuthorities().stream()
-                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+        boolean isAdmin = principal != null &&
+                principal.getAuthorities().stream()
+                        .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+
         boolean isOwner = principal != null &&
                 patient.getOwner() != null &&
                 patient.getOwner().getUsername().equals(principal.getUsername());
 
-        if (!isAdmin && !isOwner) {
-            return "redirect:/patient?error=forbidden";
-        }
+        if (!isAdmin && !isOwner) return "redirect:/patient?error=forbidden";
 
         PatientEditViewModel editVM = new PatientEditViewModel();
         editVM.setName(patient.getName());
@@ -215,7 +226,7 @@ public class PatientController {
         editVM.setInsuranceNumber(patient.getInsuranceNumber());
         editVM.setImageUrl(patient.getImageUrl());
 
-        Integer currentFamilyDoctorId = (patient.getFamilyDoctor() != null)
+        Integer currentFamilyDoctorId = patient.getFamilyDoctor() != null
                 ? patient.getFamilyDoctor().getId()
                 : null;
 
@@ -229,15 +240,12 @@ public class PatientController {
     }
 
     @PostMapping("/{id}/edit")
-    public String editPatientSubmit(
-            @PathVariable Integer id,
-            @Valid @ModelAttribute("patientVM") PatientEditViewModel patientVM,
-            @RequestParam(value = "familyDoctorId", required = false) Integer familyDoctorId,
-            BindingResult bindingResult,
-            Model model,
-            @AuthenticationPrincipal UserDetails principal
-    ) throws IOException {
-
+    public String editPatientSubmit(@PathVariable Integer id,
+                                    @Valid @ModelAttribute("patientVM") PatientEditViewModel patientVM,
+                                    @RequestParam(value = "familyDoctorId", required = false) Integer familyDoctorId,
+                                    BindingResult bindingResult,
+                                    Model model,
+                                    @AuthenticationPrincipal UserDetails principal) throws IOException {
         if (bindingResult.hasErrors()) {
             model.addAttribute("patientId", id);
             model.addAttribute("bloodTypes", BloodType.values());
@@ -246,18 +254,17 @@ public class PatientController {
         }
 
         Patient existing = patientService.getPatientWithOwner(id);
-        if (existing == null)
-            return "redirect:/patient";
+        if (existing == null) return "redirect:/patient";
 
-        boolean isAdmin = principal != null && principal.getAuthorities().stream()
-                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+        boolean isAdmin = principal != null &&
+                principal.getAuthorities().stream()
+                        .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+
         boolean isOwner = principal != null &&
                 existing.getOwner() != null &&
                 existing.getOwner().getUsername().equals(principal.getUsername());
 
-        if (!isAdmin && !isOwner) {
-            return "redirect:/patient?error=forbidden";
-        }
+        if (!isAdmin && !isOwner) return "redirect:/patient?error=forbidden";
 
         existing.setName(patientVM.getName());
         existing.setAge(patientVM.getAge());
@@ -273,12 +280,15 @@ public class PatientController {
 
         if (patientVM.getImageFile() != null && !patientVM.getImageFile().isEmpty()) {
             String originalFilename = Path.of(patientVM.getImageFile().getOriginalFilename())
-                    .getFileName().toString();
+                    .getFileName()
+                    .toString();
+
             String safeFilename = System.currentTimeMillis() + "_" +
-                    originalFilename.replaceAll("[^a-zA-Z0-9\\.\\-]", "_");
+                    originalFilename.replaceAll("[^a-zA-Z0-9.-]", "_");
+
             Path targetPath = Paths.get(UPLOAD_DIR, safeFilename);
             Files.copy(patientVM.getImageFile().getInputStream(), targetPath);
-            existing.setImageUrl("/uploads/" + safeFilename);
+            existing.setImageUrl("uploads/" + safeFilename);
         }
 
         patientService.updatePatient(existing);
@@ -286,14 +296,29 @@ public class PatientController {
     }
 
     private void preparePatientImage(Patient patient) {
-        if (patient.getImageUrl() != null && !patient.getImageUrl().startsWith("/uploads/")) {
-            patient.setImageUrl("/uploads/" + patient.getImageUrl());
+        String imageUrl = patient.getImageUrl();
+
+        if (imageUrl == null || imageUrl.isBlank()) {
+            patient.setImageUrl(null);
+            return;
         }
-        if (patient.getImageUrl() != null) {
-            Path filePath = Paths.get(System.getProperty("user.dir") + patient.getImageUrl());
-            if (!Files.exists(filePath)) {
-                patient.setImageUrl(null);
-            }
+
+        imageUrl = imageUrl.trim();
+
+        if (imageUrl.startsWith("http://") || imageUrl.startsWith("https://") || imageUrl.startsWith("//")) {
+            patient.setImageUrl(imageUrl);
+            return;
+        }
+
+        if (!imageUrl.startsWith("uploads/")) {
+            imageUrl = "uploads/" + imageUrl;
+        }
+
+        Path filePath = Paths.get(System.getProperty("user.dir"), imageUrl);
+        if (Files.exists(filePath)) {
+            patient.setImageUrl(imageUrl);
+        } else {
+            patient.setImageUrl(null);
         }
     }
 }
